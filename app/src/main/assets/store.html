@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Nishu Store</title>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --surface: #141821;
+      --surface-2: #1c2230;
+      --border: rgba(255, 255, 255, 0.07);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #00e676;
+      --accent-dark: #00c853;
+      --blue: #38bdf8;
+    }
+    body.light {
+      --bg: #ffffff;
+      --surface: #f8f9fa;
+      --surface-2: #f1f3f4;
+      --border: rgba(0, 0, 0, 0.08);
+      --text: #202124;
+      --muted: #5f6368;
+      --accent: #01875f;
+      --accent-dark: #016b4b;
+      --blue: #1a73e8;
+    }
+    body.light .header, body.light .detail-top { background: rgba(255, 255, 255, 0.94); }
+    body.light .hero-card { background: linear-gradient(145deg, #f1f3f4, #e8eaed); }
+    body.light .btn-install { color: #ffffff; }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Roboto', 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 76px;
+      overflow-x: hidden;
+    }
+    #splash {
+      position: fixed; inset: 0; z-index: 9999;
+      background: var(--bg);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+      transition: opacity 0.45s ease;
+    }
+    #splash img { width: 84px; height: 84px; border-radius: 22px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6); }
+    #splash h1 { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; color: var(--text); }
+    #splash p { font-size: 0.72rem; color: var(--muted); letter-spacing: 0.14em; text-transform: uppercase; }
+
+    .header {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(11, 13, 18, 0.94); backdrop-filter: blur(16px);
+      padding: 12px 16px 0; border-bottom: 1px solid var(--border);
+    }
+    .search-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .search-pill {
+      flex: 1; display: flex; align-items: center; gap: 10px;
+      background: var(--surface-2); border-radius: 99px; padding: 9px 14px;
+      border: 1px solid var(--border);
+    }
+    .search-pill svg { width: 18px; height: 18px; color: var(--muted); flex-shrink: 0; }
+    .search-pill input {
+      width: 100%; background: transparent; border: none; color: var(--text);
+      font-size: 0.9rem; outline: none;
+    }
+    .avatar-btn {
+      width: 36px; height: 36px; border-radius: 50%; overflow: hidden;
+      border: 1.5px solid var(--border); flex-shrink: 0; cursor: pointer;
+    }
+    .avatar-btn img { width: 100%; height: 100%; object-fit: cover; }
+
+    .subtabs { display: flex; gap: 22px; overflow-x: auto; scrollbar-width: none; padding: 0 4px; }
+    .subtabs::-webkit-scrollbar { display: none; }
+    .subtab {
+      padding: 10px 2px; font-size: 0.86rem; font-weight: 600; color: var(--muted);
+      white-space: nowrap; cursor: pointer; position: relative;
+    }
+    .subtab.active { color: var(--accent); }
+    .subtab.active::after {
+      content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px;
+      background: var(--accent); border-radius: 99px 99px 0 0;
+    }
+
+    .section-head {
+      padding: 18px 16px 10px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .section-head h2 { font-size: 1.05rem; font-weight: 700; letter-spacing: -0.01em; }
+    .section-head span { font-size: 0.78rem; color: var(--accent); font-weight: 600; }
+
+    .hero-list { display: flex; gap: 12px; overflow-x: auto; padding: 0 16px; scrollbar-width: none; }
+    .hero-list::-webkit-scrollbar { display: none; }
+    .hero-card {
+      min-width: 290px; border-radius: 18px; overflow: hidden;
+      background: linear-gradient(145deg, #1a2234, #101520);
+      border: 1px solid var(--border); padding: 16px; cursor: pointer;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+    }
+    .hero-top { display: flex; align-items: center; gap: 12px; }
+    .squircle {
+      width: 52px; height: 52px; border-radius: 14px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 1.3rem; color: var(--accent); flex-shrink: 0;
+    }
+    .hero-tag { font-size: 0.68rem; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.06em; }
+    .hero-name { font-size: 1rem; font-weight: 700; margin-top: 2px; }
+    .hero-desc { font-size: 0.78rem; color: var(--muted); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .hero-foot { display: flex; align-items: center; justify-content: space-between; }
+
+    .app-list { display: flex; flex-direction: column; padding: 0 16px; }
+    .app-row {
+      display: flex; align-items: center; gap: 14px; padding: 12px 0;
+      border-bottom: 1px solid var(--border); cursor: pointer;
+    }
+    .app-row:last-child { border-bottom: none; }
+    .rank-num { width: 18px; font-size: 0.85rem; font-weight: 700; color: var(--muted); text-align: center; flex-shrink: 0; }
+    .app-info { flex: 1; min-width: 0; }
+    .app-name { font-size: 0.94rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .app-sub { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+
+    .btn {
+      padding: 7px 16px; border-radius: 99px; border: none; font-size: 0.8rem; font-weight: 700;
+      cursor: pointer; flex-shrink: 0; min-width: 76px; text-align: center;
+    }
+    .btn-install { background: var(--accent); color: #051b0e; }
+    .btn-update { background: var(--blue); color: #041524; }
+    .btn-open { background: transparent; color: var(--accent); border: 1px solid rgba(0, 230, 118, 0.45); }
+    .btn-cancel { background: rgba(239, 68, 68, 0.16); color: #f87171; }
+
+    .pbar { width: 100%; height: 3px; background: rgba(255,255,255,0.08); border-radius: 99px; margin-top: 6px; overflow: hidden; }
+    .pfill { height: 100%; background: var(--accent); width: 0%; transition: width 0.2s; }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; height: 62px;
+      background: var(--surface); border-top: 1px solid var(--border);
+      display: flex; justify-content: space-around; align-items: center; z-index: 60;
+    }
+    .nav-btn {
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 0.7rem; font-weight: 600; color: var(--muted); cursor: pointer;
+    }
+    .nav-btn svg { width: 20px; height: 20px; }
+    .nav-btn.active { color: var(--accent); }
+
+    .detail-page {
+      position: fixed; inset: 0; z-index: 100; background: var(--bg);
+      display: flex; flex-direction: column; overflow-y: auto;
+      transform: translateY(100%); opacity: 0; pointer-events: none;
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
+    }
+    .detail-page.open { transform: translateY(0); opacity: 1; pointer-events: auto; }
+    .detail-top {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 16px; position: sticky; top: 0; background: rgba(11, 13, 18, 0.94); backdrop-filter: blur(12px);
+    }
+    .icon-btn { background: transparent; border: none; color: var(--text); font-size: 1.2rem; cursor: pointer; padding: 4px; }
+    .detail-body { padding: 8px 18px 32px; }
+    .detail-hero { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; }
+    .detail-hero .squircle { width: 68px; height: 68px; border-radius: 18px; font-size: 1.7rem; }
+    .stats-bar {
+      display: grid; grid-template-columns: repeat(3, 1fr); text-align: center;
+      padding: 12px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); margin-bottom: 18px;
+    }
+    .stat-v { font-weight: 700; font-size: 0.92rem; }
+    .stat-l { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
+    .shots { display: flex; gap: 10px; overflow-x: auto; margin: 18px 0; scrollbar-width: none; }
+    .shots::-webkit-scrollbar { display: none; }
+    .shot {
+      min-width: 140px; height: 220px; border-radius: 14px; background: var(--surface);
+      border: 1px solid var(--border); display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem; color: var(--muted);
+    }
+    .credits { text-align: center; padding: 24px 16px; font-size: 0.74rem; color: var(--muted); }
+    .credits a { color: var(--accent); text-decoration: none; margin: 0 6px; }
+  </style>
+</head>
+<body>
+  <div id="splash">
+    <img src="logo.png" alt="Nishu Store" />
+    <h1>Nishu Store</h1>
+    <p>By Thushani Nimesha</p>
+  </div>
+
+  <div class="header">
+    <div class="search-row">
+      <div class="search-pill">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="searchInput" type="search" placeholder="Search Nishu Store" />
+      </div>
+      <button class="icon-btn" id="themeBtn" title="Toggle Theme" style="padding:6px;display:flex;align-items:center;justify-content:center;"></button>
+      <div class="avatar-btn" id="avatarBtn"><img src="logo.png" alt="Profile" id="avatarImg" /></div>
+    </div>
+    <div class="subtabs" id="subtabs">
+      <div class="subtab active" data-cat="All">For you</div>
+      <div class="subtab" data-cat="VPN">VPN</div>
+      <div class="subtab" data-cat="Tools">Tools</div>
+      <div class="subtab" data-cat="Media">Media</div>
+    </div>
+  </div>
+
+  <div id="heroWrap">
+    <div class="section-head"><h2>Featured</h2><span>Nishu Picks</span></div>
+    <div class="hero-list" id="heroList"></div>
+  </div>
+
+  <div class="section-head">
+    <h2 id="listTitle">Top charts</h2>
+    <span id="appCount"></span>
+  </div>
+  <div class="app-list" id="appList"></div>
+
+  <div class="credits">
+    <div>Nishu Store • Thushani Nimesha</div>
+    <div style="margin-top:6px;">
+      <a href="https://t.me/Nishu_Premium_Store">Telegram</a> •
+      <a href="https://discord.gg/jv5f7h5Zxc">Discord</a> •
+      <a href="https://wa.me/94750728745">WhatsApp</a>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <div class="nav-btn active" data-tab="discover">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      <span>Apps</span>
+    </div>
+    <div class="nav-btn" data-tab="updates">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      <span>My apps</span>
+    </div>
+  </div>
+
+  <div class="detail-page" id="detailPage">
+    <div class="detail-top">
+      <button class="icon-btn" id="backBtn">←</button>
+      <span style="font-size:0.85rem;font-weight:600;color:var(--muted);">App details</span>
+      <span style="width:24px;"></span>
+    </div>
+    <div class="detail-body">
+      <div class="detail-hero">
+        <div class="squircle" id="dIcon">N</div>
+        <div>
+          <div style="font-size:1.25rem;font-weight:700;" id="dName"></div>
+          <div style="font-size:0.82rem;color:var(--accent);font-weight:600;margin-top:2px;" id="dDev"></div>
+          <div style="font-size:0.72rem;color:var(--muted);margin-top:2px;" id="dPkg"></div>
+        </div>
+      </div>
+
+      <div class="stats-bar">
+        <div><div class="stat-v" id="dRating">4.9 ★</div><div class="stat-l">Reviews</div></div>
+        <div><div class="stat-v" id="dSize">18 MB</div><div class="stat-l">Size</div></div>
+        <div><div class="stat-v" id="dVer">v2.0</div><div class="stat-l">Version</div></div>
+      </div>
+
+      <button class="btn btn-install" id="dActionBtn" style="width:100%;padding:12px;font-size:0.92rem;">Install</button>
+
+      <div class="shots">
+        <div class="shot">Preview 1</div>
+        <div class="shot">Preview 2</div>
+        <div class="shot">Preview 3</div>
+      </div>
+
+      <h3 style="font-size:0.95rem;margin-bottom:6px;">About this app</h3>
+      <p style="font-size:0.84rem;color:var(--muted);line-height:1.5;margin-bottom:16px;" id="dDesc"></p>
+
+      <h3 style="font-size:0.95rem;margin-bottom:6px;">What's new</h3>
+      <p style="font-size:0.82rem;color:var(--muted);line-height:1.5;" id="dChangelog"></p>
+    </div>
+  </div>
+
+  <div class="detail-page" id="authPage">
+    <div class="detail-top">
+      <button class="icon-btn" id="authBackBtn">←</button>
+      <span style="font-size:0.85rem;font-weight:600;color:var(--muted);">Nishu Account</span>
+      <span style="width:24px;"></span>
+    </div>
+    <div class="detail-body" style="max-width:420px;margin:20px auto 0;width:100%;">
+      <div id="authLoggedOut">
+        <h2 style="font-size:1.35rem;font-weight:700;margin-bottom:6px;">Sign in to Nishu Store</h2>
+        <p style="font-size:0.82rem;color:var(--muted);margin-bottom:20px;">Sync your apps and updates across devices.</p>
+        <input id="authEmail" type="email" placeholder="Email address" style="width:100%;background:var(--surface-2);border:1px solid var(--border);color:var(--text);padding:12px 14px;border-radius:12px;margin-bottom:10px;outline:none;font-size:0.9rem;" />
+        <input id="authPass" type="password" placeholder="Password (min 6 chars)" style="width:100%;background:var(--surface-2);border:1px solid var(--border);color:var(--text);padding:12px 14px;border-radius:12px;margin-bottom:14px;outline:none;font-size:0.9rem;" />
+        <div id="authMsg" style="font-size:0.8rem;color:#f87171;margin-bottom:12px;min-height:18px;"></div>
+        <button class="btn btn-install" id="signInBtn" style="width:100%;padding:12px;font-size:0.92rem;margin-bottom:10px;">Sign In</button>
+        <button class="btn btn-open" id="signUpBtn" style="width:100%;padding:12px;font-size:0.92rem;margin-bottom:10px;">Create Account</button>
+        <button class="btn" id="googleSignInBtn" style="width:100%;padding:12px;font-size:0.92rem;background:#fff;color:#0f172a;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 4px 14px rgba(255,255,255,0.12);">
+          <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/></svg>
+          Continue with Google
+        </button>
+      </div>
+      <div id="authLoggedIn" style="display:none;text-align:center;padding-top:20px;">
+        <div class="squircle" id="userBadge" style="width:72px;height:72px;border-radius:50%;margin:0 auto 14px;font-size:1.8rem;">N</div>
+        <div style="font-size:1.1rem;font-weight:700;" id="userEmailText"></div>
+        <div style="font-size:0.78rem;color:var(--accent);margin:4px 0 24px;">Signed in • Nishu Store</div>
+        <button class="btn btn-cancel" id="signOutBtn" style="width:100%;padding:12px;font-size:0.9rem;">Sign Out</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const FALLBACK_CATALOG = [];
+
+    let catalog = [];
+    let installedMap = {};
+    let downloads = {};
+    let currentTab = 'discover';
+    let currentCat = 'All';
+    let searchQuery = '';
+    let selectedApp = null;
+
+    function loadInstalled() {
+      if (window.AndroidBridge && window.AndroidBridge.getInstalledPackages) {
+        try { installedMap = JSON.parse(window.AndroidBridge.getInstalledPackages()); } catch (e) { installedMap = {}; }
+      } else {
+        installedMap = { "com.nishustore.portal": 1 };
+      }
+    }
+
+    function getAppState(app) {
+      if (downloads[app.id] !== undefined) return 'downloading';
+      const v = installedMap[app.packageName];
+      if (!v) return 'install';
+      if (app.versionCode > v) return 'update';
+      return 'open';
+    }
+
+    function triggerAction(app, e) {
+      if (e) e.stopPropagation();
+      const state = getAppState(app);
+      if (state === 'open') {
+        if (window.AndroidBridge && window.AndroidBridge.launchApp) window.AndroidBridge.launchApp(app.packageName);
+        else alert('Opening ' + app.name);
+        return;
+      }
+      if (state === 'downloading') {
+        if (window.AndroidBridge && window.AndroidBridge.cancelDownload) window.AndroidBridge.cancelDownload(app.id);
+        delete downloads[app.id];
+        render();
+        return;
+      }
+      downloads[app.id] = 0;
+      render();
+      if (window.AndroidBridge && window.AndroidBridge.downloadAndInstall) {
+        window.AndroidBridge.downloadAndInstall(app.id, app.apkUrl);
+      } else {
+        const t = setInterval(() => {
+          if (downloads[app.id] === undefined) { clearInterval(t); return; }
+          downloads[app.id] += 25;
+          if (downloads[app.id] >= 100) {
+            clearInterval(t);
+            delete downloads[app.id];
+            installedMap[app.packageName] = app.versionCode;
+          }
+          render();
+        }, 300);
+      }
+    }
+
+    window.onDownloadProgress = (id, p) => { downloads[id] = p; render(); };
+    window.onDownloadComplete = (id) => { delete downloads[id]; loadInstalled(); render(); };
+    window.onDownloadCancelled = (id) => { delete downloads[id]; render(); };
+    window.onDownloadError = (id) => { delete downloads[id]; render(); };
+
+    function render() {
+      const heroWrap = document.getElementById('heroWrap');
+      if (currentTab === 'discover' && currentCat === 'All' && !searchQuery) {
+        heroWrap.style.display = 'block';
+        document.getElementById('heroList').innerHTML = catalog.filter(a => a.featured).map(app => `
+          <div class="hero-card" onclick="openDetail('${app.id}')">
+            <div class="hero-top">
+              <div class="squircle">${app.name.charAt(0)}</div>
+              <div>
+                <div class="hero-tag">${app.category}</div>
+                <div class="hero-name">${app.name}</div>
+              </div>
+            </div>
+            <div class="hero-desc">${app.description}</div>
+            <div class="hero-foot">
+              <span style="font-size:0.75rem;color:var(--muted);">${app.rating} ★ • ${app.size}</span>
+              <button class="btn btn-install" onclick="triggerAction(catalog.find(x=>x.id==='${app.id}'), event)">Install</button>
+            </div>
+          </div>
+        `).join('');
+      } else {
+        heroWrap.style.display = 'none';
+      }
+
+      const list = catalog.filter(app => {
+        if (currentTab === 'updates' && !installedMap[app.packageName]) return false;
+        if (currentCat !== 'All' && app.category !== currentCat) return false;
+        if (searchQuery && !(app.name + app.description + app.category).toLowerCase().includes(searchQuery)) return false;
+        return true;
+      });
+
+      document.getElementById('appCount').textContent = `${list.length} apps`;
+      const colors = ['#00e676', '#38bdf8', '#a855f7', '#fbbf24', '#f472b6'];
+      document.getElementById('appList').innerHTML = list.map((app, i) => {
+        const state = getAppState(app);
+        const pct = downloads[app.id] || 0;
+        const tint = colors[i % colors.length];
+        let cls = 'btn-install', txt = 'Install';
+        if (state === 'update') { cls = 'btn-update'; txt = 'Update'; }
+        else if (state === 'open') { cls = 'btn-open'; txt = 'Open'; }
+        else if (state === 'downloading') { cls = 'btn-cancel'; txt = `${pct}% ✕`; }
+
+        return `
+          <div class="app-row" onclick="openDetail('${app.id}')">
+            <div class="rank-num">${i + 1}</div>
+            <div class="squircle" style="color:${tint};border-color:${tint}33;background:${tint}14;">${app.name.charAt(0)}</div>
+            <div class="app-info">
+              <div class="app-name">${app.name}</div>
+              <div class="app-sub">${app.category} • ${app.rating} ★ • ${app.size}</div>
+              ${state === 'downloading' ? `<div class="pbar"><div class="pfill" style="width:${pct}%"></div></div>` : ''}
+            </div>
+            <button class="btn ${cls}" onclick="triggerAction(catalog.find(x=>x.id==='${app.id}'), event)">${txt}</button>
+          </div>
+        `;
+      }).join('') || `<div style="text-align:center;color:var(--muted);padding:36px;">No apps found</div>`;
+
+      if (selectedApp) updateDetailBtn(selectedApp);
+    }
+
+    window.openDetail = (id) => {
+      selectedApp = catalog.find(a => a.id === id);
+      if (!selectedApp) return;
+      document.getElementById('dIcon').textContent = selectedApp.name.charAt(0);
+      document.getElementById('dName').textContent = selectedApp.name;
+      document.getElementById('dDev').textContent = selectedApp.developer;
+      document.getElementById('dPkg').textContent = selectedApp.packageName;
+      document.getElementById('dRating').textContent = `${selectedApp.rating} ★`;
+      document.getElementById('dSize').textContent = selectedApp.size;
+      document.getElementById('dVer').textContent = `v${selectedApp.versionName}`;
+      document.getElementById('dDesc').textContent = selectedApp.description;
+      document.getElementById('dChangelog').textContent = selectedApp.changelog;
+      updateDetailBtn(selectedApp);
+      document.getElementById('detailPage').classList.add('open');
+    };
+
+    function updateDetailBtn(app) {
+      const btn = document.getElementById('dActionBtn');
+      const state = getAppState(app);
+      btn.className = 'btn';
+      if (state === 'update') { btn.classList.add('btn-update'); btn.textContent = 'Update'; }
+      else if (state === 'open') { btn.classList.add('btn-open'); btn.textContent = 'Open'; }
+      else if (state === 'downloading') { btn.classList.add('btn-cancel'); btn.textContent = `Downloading ${downloads[app.id]}% (Cancel)`; }
+      else { btn.classList.add('btn-install'); btn.textContent = 'Install'; }
+      btn.onclick = () => triggerAction(app);
+    }
+
+    document.getElementById('backBtn').onclick = () => {
+      selectedApp = null;
+      document.getElementById('detailPage').classList.remove('open');
+    };
+
+    document.getElementById('searchInput').addEventListener('input', e => {
+      searchQuery = e.target.value.trim().toLowerCase();
+      render();
+    });
+
+    document.querySelectorAll('.subtab').forEach(t => {
+      t.onclick = () => {
+        document.querySelectorAll('.subtab').forEach(x => x.classList.remove('active'));
+        t.classList.add('active');
+        currentCat = t.dataset.cat;
+        render();
+      };
+    });
+
+    document.querySelectorAll('.nav-btn').forEach(b => {
+      b.onclick = () => {
+        document.querySelectorAll('.nav-btn').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        currentTab = b.dataset.tab;
+        document.getElementById('listTitle').textContent = currentTab === 'updates' ? 'My apps & updates' : 'Top charts';
+        render();
+      };
+    });
+
+    async function init() {
+      loadInstalled();
+      catalog = FALLBACK_CATALOG;
+      render();
+      setTimeout(() => {
+        const s = document.getElementById('splash');
+        s.style.opacity = '0';
+        setTimeout(() => s.style.display = 'none', 450);
+      }, 900);
+    }
+
+    init();
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDM6qbaV26NAV0uh3yC8Ur3uURdLAfcSvk",
+      authDomain: "nishustore-296ef.firebaseapp.com",
+      projectId: "nishustore-296ef",
+      storageBucket: "nishustore-296ef.firebasestorage.app",
+      messagingSenderId: "735904058376",
+      appId: "1:735904058376:web:ba409c37aa80fd42b615bd"
+    };
+    if (window.firebase) {
+      firebase.initializeApp(firebaseConfig);
+      const auth = firebase.auth();
+      const db = firebase.firestore();
+      db.collection('apps').onSnapshot(snap => {
+        if (!snap.empty) {
+          catalog = snap.docs.map(d => d.data());
+          render();
+        }
+      }, () => {});
+      auth.onAuthStateChanged(user => {
+        const outEl = document.getElementById('authLoggedOut');
+        const inEl = document.getElementById('authLoggedIn');
+        if (user) {
+          outEl.style.display = 'none';
+          inEl.style.display = 'block';
+          document.getElementById('userEmailText').textContent = user.email;
+          document.getElementById('userBadge').textContent = user.email.charAt(0).toUpperCase();
+        } else {
+          outEl.style.display = 'block';
+          inEl.style.display = 'none';
+        }
+      });
+      document.getElementById('signInBtn').onclick = () => {
+        const e = document.getElementById('authEmail').value.trim();
+        const p = document.getElementById('authPass').value;
+        document.getElementById('authMsg').textContent = '';
+        auth.signInWithEmailAndPassword(e, p).catch(err => {
+          document.getElementById('authMsg').textContent = err.message;
+        });
+      };
+      document.getElementById('signUpBtn').onclick = () => {
+        const e = document.getElementById('authEmail').value.trim();
+        const p = document.getElementById('authPass').value;
+        document.getElementById('authMsg').textContent = '';
+        auth.createUserWithEmailAndPassword(e, p).catch(err => {
+          document.getElementById('authMsg').textContent = err.message;
+        });
+      };
+      document.getElementById('googleSignInBtn').onclick = () => {
+        document.getElementById('authMsg').textContent = '';
+        const provider = new firebase.auth.GoogleAuthProvider();
+        auth.signInWithPopup(provider).catch(err => {
+          document.getElementById('authMsg').textContent = err.message;
+        });
+      };
+      document.getElementById('signOutBtn').onclick = () => auth.signOut();
+    }
+    document.getElementById('avatarBtn').onclick = () => document.getElementById('authPage').classList.add('open');
+    document.getElementById('authBackBtn').onclick = () => document.getElementById('authPage').classList.remove('open');
+
+    const themeBtn = document.getElementById('themeBtn');
+    const SUN_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+    const MOON_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+    function applyTheme(mode) {
+      document.body.classList.toggle('light', mode === 'light');
+      themeBtn.innerHTML = mode === 'light' ? MOON_SVG : SUN_SVG;
+      localStorage.setItem('nishu_theme', mode);
+    }
+    applyTheme(localStorage.getItem('nishu_theme') || 'dark');
+    themeBtn.onclick = () => applyTheme(document.body.classList.contains('light') ? 'dark' : 'light');
+  </script>
+</body>
+</html>

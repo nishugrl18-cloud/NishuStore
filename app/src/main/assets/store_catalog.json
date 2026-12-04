@@ -1,0 +1,47 @@
+[
+  {
+    "id": "nishu-vpn",
+    "name": "Nishu Store VPN",
+    "packageName": "com.nishustore.portal",
+    "versionCode": 2,
+    "versionName": "2.0.0",
+    "size": "18.4 MB",
+    "category": "VPN",
+    "rating": "4.9",
+    "featured": true,
+    "developer": "Thushani Nimesha",
+    "description": "High-speed V2Ray & SSH tunnel portal with built-in server switcher and quota tracker.",
+    "changelog": "Added faster V2Ray core, improved dark UI, and 10s animated intro.",
+    "apkUrl": "https://github.com/thushani-nimesha/NishuStore/releases/latest/download/nishu-vpn.apk"
+  },
+  {
+    "id": "nishu-cleaner",
+    "name": "Nishu Boost & Clean",
+    "packageName": "com.nishustore.cleaner",
+    "versionCode": 1,
+    "versionName": "1.2.0",
+    "size": "8.2 MB",
+    "category": "Tools",
+    "rating": "4.8",
+    "featured": true,
+    "developer": "Thushani Nimesha",
+    "description": "Lightweight cache cleaner and RAM booster designed for Android devices.",
+    "changelog": "Initial release with one-tap cache clean.",
+    "apkUrl": "https://github.com/thushani-nimesha/NishuStore/releases/latest/download/nishu-cleaner.apk"
+  },
+  {
+    "id": "nishu-player",
+    "name": "Nishu Stream Pro",
+    "packageName": "com.nishustore.player",
+    "versionCode": 3,
+    "versionName": "3.1.0",
+    "size": "24.0 MB",
+    "category": "Media",
+    "rating": "4.7",
+    "featured": false,
+    "developer": "Thushani Nimesha",
+    "description": "Ad-free HD media player supporting HLS, MP4, and IPTV playlists.",
+    "changelog": "Added hardware decoding and picture-in-picture mode.",
+    "apkUrl": "https://github.com/thushani-nimesha/NishuStore/releases/latest/download/nishu-player.apk"
+  }
+]
