@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nishu Store - Admin</title>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <style>
+    :root { --bg:#0b0d12; --surface:#141821; --surface2:#1c2230; --border:rgba(255,255,255,0.08); --text:#f1f5f9; --muted:#94a3b8; --accent:#00e676; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); min-height:100vh; padding:20px; }
+    .wrap { max-width:520px; margin:0 auto; }
+    .top { display:flex; justify-content:space-between; align-items:center; padding-bottom:14px; border-bottom:1px solid var(--border); margin-bottom:18px; }
+    .card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:18px; margin-bottom:16px; }
+    label { display:block; font-size:0.78rem; color:var(--muted); margin-bottom:5px; font-weight:600; }
+    input, select, textarea { width:100%; background:var(--surface2); border:1px solid var(--border); color:var(--text); padding:10px 12px; border-radius:10px; font-size:0.9rem; outline:none; margin-bottom:12px; }
+    textarea { resize:vertical; min-height:64px; }
+    .row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .btn { padding:11px 18px; border-radius:10px; border:none; font-weight:700; cursor:pointer; font-size:0.9rem; }
+    .btn-primary { background:var(--accent); color:#051b0e; width:100%; }
+    .btn-danger { background:rgba(239,68,68,0.18); color:#f87171; padding:6px 12px; font-size:0.78rem; }
+    .app-item { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--border); }
+    .app-item:last-child { border-bottom:none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1 style="font-size:1.2rem;">Nishu Store Admin</h1>
+        <p style="font-size:0.75rem;color:var(--muted);">By Thushani Nimesha</p>
+      </div>
+      <div id="authStatus">
+        <button class="btn btn-primary" id="loginBtn" style="width:auto;">Sign in</button>
+      </div>
+    </div>
+
+    <div id="deniedBox" class="card" style="display:none;text-align:center;">
+      <h3 style="color:#f87171;">Access Denied</h3>
+      <p style="font-size:0.82rem;color:var(--muted);margin-top:6px;">Sign in with nishugrl18@gmail.com</p>
+    </div>
+
+    <div id="adminPanel" style="display:none;">
+      <div class="card">
+        <h2 style="font-size:1rem;margin-bottom:14px;">Publish New App</h2>
+        <label>App Name</label>
+        <input id="fName" placeholder="e.g. Nishu Store VPN" />
+
+        <label>Package Name</label>
+        <input id="fPkg" placeholder="e.g. com.nishustore.portal" />
+
+        <div class="row">
+          <div>
+            <label>Version</label>
+            <input id="fVerName" placeholder="e.g. 1.0.0" value="1.0.0" />
+          </div>
+          <div>
+            <label>Size</label>
+            <input id="fSize" placeholder="e.g. 18 MB" />
+          </div>
+        </div>
+
+        <label>Category</label>
+        <select id="fCat">
+          <option value="VPN">VPN</option>
+          <option value="Tools">Tools</option>
+          <option value="Media">Media</option>
+          <option value="Games">Games</option>
+        </select>
+
+        <label>APK Download Link</label>
+        <input id="fApk" placeholder="https://..." />
+
+        <label>Short Description</label>
+        <textarea id="fDesc" placeholder="What does this app do?"></textarea>
+
+        <button class="btn btn-primary" id="saveAppBtn">Publish App</button>
+      </div>
+
+      <div class="card">
+        <h2 style="font-size:1rem;margin-bottom:8px;">Published Apps</h2>
+        <div id="adminAppList">Loading...</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ADMIN_EMAIL = "nishugrl18@gmail.com";
+    const firebaseConfig = {
+      apiKey: "AIzaSyDM6qbaV26NAV0uh3yC8Ur3uURdLAfcSvk",
+      authDomain: "nishustore-296ef.firebaseapp.com",
+      projectId: "nishustore-296ef",
+      storageBucket: "nishustore-296ef.firebasestorage.app",
+      messagingSenderId: "735904058376",
+      appId: "1:735904058376:web:ba409c37aa80fd42b615bd"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    document.getElementById('loginBtn').onclick = () => {
+      auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+    };
+
+    auth.onAuthStateChanged(user => {
+      const panel = document.getElementById('adminPanel');
+      const denied = document.getElementById('deniedBox');
+      const status = document.getElementById('authStatus');
+      if (!user) {
+        panel.style.display = 'none';
+        denied.style.display = 'none';
+        status.innerHTML = `<button class="btn btn-primary" style="width:auto;" onclick="auth.signInWithPopup(new firebase.auth.GoogleAuthProvider())">Sign in</button>`;
+        return;
+      }
+      status.innerHTML = `<button class="btn btn-danger" onclick="auth.signOut()">Sign Out</button>`;
+      if (user.email.toLowerCase() === ADMIN_EMAIL) {
+        panel.style.display = 'block';
+        denied.style.display = 'none';
+        loadApps();
+      } else {
+        panel.style.display = 'none';
+        denied.style.display = 'block';
+      }
+    });
+
+    document.getElementById('saveAppBtn').onclick = async () => {
+      const name = document.getElementById('fName').value.trim();
+      const apkUrl = document.getElementById('fApk').value.trim();
+      if (!name || !apkUrl) return alert('App Name and APK Link are required');
+      const id = name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      await db.collection('apps').doc(id).set({
+        id,
+        name,
+        packageName: document.getElementById('fPkg').value.trim() || `com.nishustore.${id}`,
+        versionCode: 1,
+        versionName: document.getElementById('fVerName').value.trim() || '1.0.0',
+        size: document.getElementById('fSize').value.trim() || '10 MB',
+        category: document.getElementById('fCat').value,
+        rating: '4.9',
+        apkUrl,
+        description: document.getElementById('fDesc').value.trim(),
+        changelog: 'Latest release',
+        featured: true,
+        developer: "Thushani Nimesha"
+      });
+      document.getElementById('fName').value = '';
+      document.getElementById('fPkg').value = '';
+      document.getElementById('fApk').value = '';
+      document.getElementById('fDesc').value = '';
+      alert('Published to Nishu Store!');
+    };
+
+    function loadApps() {
+      db.collection('apps').onSnapshot(snap => {
+        const el = document.getElementById('adminAppList');
+        if (snap.empty) { el.innerHTML = '<p style="color:var(--muted);font-size:0.84rem;">No apps published yet.</p>'; return; }
+        el.innerHTML = snap.docs.map(doc => {
+          const a = doc.data();
+          return `<div class="app-item">
+            <div>
+              <div style="font-weight:700;font-size:0.92rem;">${a.name}</div>
+              <div style="font-size:0.75rem;color:var(--muted);">v${a.versionName} • ${a.category}</div>
+            </div>
+            <button class="btn btn-danger" onclick="db.collection('apps').doc('${a.id}').delete()">Delete</button>
+          </div>`;
+        }).join('');
+      });
+    }
+  </script>
+</body>
+</html>
