@@ -1,0 +1,4748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>NxVPN</title>
+  <style>
+    @font-face {
+      font-family: 'Bleeding Cowboys';
+      src: url('fonts/Bleeding_Cowboys.ttf') format('truetype');
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+    }
+
+    :root {
+      --bg: #07090e;
+      --card-bg: rgba(15, 20, 32, 0.75);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --primary: #6366f1;
+      --neon-cyan: #06b6d4;
+      --neon-purple: #a855f7;
+      --neon-pink: #ec4899;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --radius: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+      background: radial-gradient(circle at 50% 0%, #17153a 0%, var(--bg) 50%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 16px 16px;
+      overflow-x: hidden;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      flex: 1;
+    }
+
+    #splashView {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: radial-gradient(circle at 50% 35%, #1a1642 0%, #090b14 55%, #040508 100%);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      overflow: hidden;
+      transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), filter 0.6s ease;
+    }
+
+    .splash-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(60px);
+      opacity: 0.45;
+      pointer-events: none;
+      animation: orbFloat 6s infinite alternate ease-in-out;
+    }
+
+    .splash-orb-1 {
+      width: 240px;
+      height: 240px;
+      background: rgba(168, 85, 247, 0.35);
+      top: -60px;
+      left: -60px;
+    }
+
+    .splash-orb-2 {
+      width: 260px;
+      height: 260px;
+      background: rgba(236, 72, 153, 0.3);
+      bottom: -70px;
+      right: -60px;
+      animation-delay: -3s;
+    }
+
+    @keyframes orbFloat {
+      from { transform: translate(0, 0) scale(1); }
+      to { transform: translate(20px, 25px) scale(1.15); }
+    }
+
+    .splash-logo-wrap {
+      position: relative;
+      width: min(62vw, 218px);
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      margin-bottom: 8px;
+      isolation: isolate;
+    }
+
+    .splash-logo-wrap::before {
+      content: '';
+      position: absolute;
+      inset: 8%;
+      border-radius: 34%;
+      background: #c026d3;
+      filter: blur(36px);
+      opacity: 0;
+      transform: scale(0.84);
+      animation: introHalo 2.8s ease-in-out 1.05s infinite alternate;
+      z-index: -1;
+    }
+
+    .splash-logo {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      position: relative;
+      z-index: 1;
+      opacity: 0;
+      transform: scale(0.88);
+      filter: drop-shadow(0 16px 28px rgba(0, 0, 0, 0.5));
+      animation: introLogoReveal 1.25s cubic-bezier(0.16, 1, 0.3, 1) 1.65s forwards,
+                 introLogoFloat 3.2s ease-in-out 2.95s infinite alternate;
+    }
+
+    .splash-frame-draw {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      overflow: visible;
+      filter: drop-shadow(0 0 7px rgba(217, 70, 239, 0.85));
+      pointer-events: none;
+    }
+
+    .splash-frame-draw rect {
+      fill: none;
+      stroke: url(#introFrameGradient);
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      animation: introFrameDraw 1.7s cubic-bezier(0.65, 0, 0.35, 1) 0.05s forwards;
+    }
+
+    @keyframes introFrameDraw {
+      to { stroke-dashoffset: 0; }
+    }
+
+    @keyframes introLogoReveal {
+      0% { opacity: 0; transform: scale(0.88); filter: brightness(1.8) drop-shadow(0 0 24px rgba(217, 70, 239, 0.8)); }
+      65% { opacity: 1; transform: scale(1.035); filter: brightness(1.15) drop-shadow(0 0 22px rgba(217, 70, 239, 0.45)); }
+      100% { opacity: 1; transform: scale(1); filter: brightness(1) drop-shadow(0 16px 28px rgba(0, 0, 0, 0.5)); }
+    }
+
+    @keyframes introLogoFloat {
+      from { transform: translateY(0); }
+      to { transform: translateY(-5px); }
+    }
+
+    @keyframes introHalo {
+      from { opacity: 0.22; transform: scale(0.84); }
+      to { opacity: 0.62; transform: scale(1.04); }
+    }
+
+    .splash-title-wrap {
+      position: relative;
+      width: min(88vw, 360px);
+      height: 88px;
+      margin: 2px 0 0;
+      display: grid;
+      place-items: center;
+      filter: drop-shadow(0 0 18px rgba(217, 70, 239, 0.2));
+    }
+
+    .splash-title-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .splash-title-svg text {
+      font-family: 'Arial Black', Arial, sans-serif;
+      font-size: 66px;
+      font-weight: 900;
+      font-style: italic;
+      stroke-width: 1.6px;
+      stroke-linejoin: round;
+      stroke-linecap: round;
+      paint-order: stroke fill;
+      letter-spacing: -1px;
+    }
+
+    .splash-title-light {
+      fill: #f8f7ff;
+      fill-opacity: 0;
+      stroke: #f8f7ff;
+      stroke-dasharray: 380;
+      stroke-dashoffset: 380;
+      animation: introWordDraw 0.82s cubic-bezier(0.45, 0, 0.2, 1) 3s forwards,
+                 introWordFill 0.34s ease-out 3.68s forwards;
+    }
+
+    .splash-title-accent {
+      fill: #f044f2;
+      fill-opacity: 0;
+      stroke: #f044f2;
+      stroke-dasharray: 620;
+      stroke-dashoffset: 620;
+      filter: drop-shadow(0 0 9px rgba(240, 68, 242, 0.6));
+      animation: introWordDraw 0.92s cubic-bezier(0.45, 0, 0.2, 1) 3.42s forwards,
+                 introWordFill 0.38s ease-out 4.16s forwards;
+    }
+
+    @keyframes introWordDraw {
+      to { stroke-dashoffset: 0; }
+    }
+
+    @keyframes introWordFill {
+      to { fill-opacity: 1; }
+    }
+
+    .splash-title-underline {
+      fill: none;
+      stroke: #f044f2;
+      stroke-width: 3px;
+      stroke-linecap: round;
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      filter: drop-shadow(0 0 6px rgba(240, 68, 242, 0.9));
+      animation: introFrameDraw 0.58s cubic-bezier(0.45, 0, 0.2, 1) 4.28s forwards;
+    }
+
+    .splash-credits {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 11px;
+      margin-top: 16px;
+      text-align: center;
+    }
+
+    .splash-credit-line {
+      display: block;
+      font-family: 'Bleeding Cowboys', serif;
+      color: rgba(226, 215, 255, 0.7);
+      font-size: 1rem;
+      font-weight: 400;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      text-align: center;
+    }
+
+    .splash-credit-line .intro-written-char {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(7px) rotate(-6deg) scale(0.96);
+      transform-origin: 50% 100%;
+      animation: introWriteCharacter 0.2s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--credit-delay) + var(--char-index) * 0.046s) forwards;
+    }
+
+    .splash-credit-line .intro-written-space {
+      width: 0.32em;
+    }
+
+    @keyframes introWriteCharacter {
+      0% { opacity: 0; transform: translateY(7px) rotate(-6deg) scale(0.96); filter: blur(2px); }
+      72% { opacity: 1; transform: translateY(-1px) rotate(2deg) scale(1.01); filter: blur(0); }
+      100% { opacity: 1; transform: translateY(0) rotate(0) scale(1); filter: blur(0); }
+    }
+
+    #splashView.splash-exit {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(1.018);
+      filter: blur(6px);
+    }
+
+    @media (max-height: 700px) {
+      .splash-logo-wrap { width: min(50vw, 170px); margin-bottom: 0; }
+      .splash-credits { margin-top: 11px; gap: 7px; }
+      .splash-credit-line { font-size: 0.88rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .splash-orb, .splash-logo-wrap::before, .splash-logo, .splash-frame-draw rect,
+      .splash-title-light, .splash-title-accent, .splash-title-underline, .splash-credit-line .intro-written-char {
+        animation-duration: 0.01ms !important;
+        animation-delay: 0ms !important;
+        animation-iteration-count: 1 !important;
+      }
+      .vpn-power-ring.connecting, .vpn-power-ring.connected::after {
+        animation-duration: 0.01ms !important;
+        animation-delay: 0ms !important;
+        animation-iteration-count: 1 !important;
+      }
+    }
+
+    #loginView {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 30px 16px 20px;
+      gap: 22px;
+      text-align: center;
+      animation: fadeIn 0.5s ease;
+    }
+
+    .brand-logo-img {
+      width: 100px;
+      height: 100px;
+      border-radius: 24px;
+      box-shadow: 0 10px 30px rgba(6, 182, 212, 0.3), 0 0 35px rgba(99, 102, 241, 0.2);
+    }
+
+    .login-title {
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #fff 40%, #94a3b8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .login-desc {
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      max-width: 300px;
+      line-height: 1.5;
+    }
+
+    .login-box {
+      width: 100%;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(20px);
+      border-radius: var(--radius);
+      padding: 22px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .login-input {
+      width: 100%;
+      background: rgba(10, 14, 23, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 15px 16px;
+      color: #fff;
+      font-size: 0.95rem;
+      outline: none;
+      transition: all 0.2s;
+    }
+
+    .login-input:focus {
+      border-color: var(--neon-cyan);
+      box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.25);
+    }
+
+    .btn-login {
+      background: linear-gradient(135deg, var(--primary), var(--neon-cyan));
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 16px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 10px 25px rgba(99, 102, 241, 0.35);
+      transition: transform 0.1s;
+    }
+
+    .btn-login:active {
+      transform: scale(0.98);
+    }
+
+    #appMainView {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      animation: fadeIn 0.4s ease;
+      width: 100%;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 2px;
+    }
+
+    .user-greeting-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .user-avatar-img {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 4px 15px rgba(6, 182, 212, 0.25);
+    }
+
+    .greeting-text {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .client-name-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .profile-switch-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text-muted);
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .profile-chips-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+
+    .profile-chips-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .profile-chip {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 6px 14px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .profile-chip.active {
+      background: rgba(6, 182, 212, 0.15);
+      border-color: var(--neon-cyan);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .hero-gauge-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(24px);
+      border-radius: 24px;
+      padding: 26px 20px 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.6);
+    }
+
+    .hero-gauge-card::before {
+      content: '';
+      position: absolute;
+      top: -50px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 220px;
+      height: 120px;
+      background: radial-gradient(circle, rgba(6, 182, 212, 0.25) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .gauge-wrapper {
+      position: relative;
+      width: 230px;
+      height: 158px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .gauge-svg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .gauge-arc-bg {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.08);
+      stroke-width: 14;
+      stroke-linecap: round;
+    }
+
+    .gauge-arc-progress {
+      fill: none;
+      stroke: url(#cyanPurpleGrad);
+      stroke-width: 14;
+      stroke-linecap: round;
+      stroke-dasharray: 245;
+      stroke-dashoffset: 245;
+      transition: stroke-dashoffset 1s ease-in-out;
+      filter: drop-shadow(0 0 9px rgba(104, 120, 239, 0.55));
+    }
+
+    .gauge-center-content {
+      position: absolute;
+      top: 52%;
+      left: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      transform: translate(-50%, -2%);
+      white-space: nowrap;
+    }
+
+    .gauge-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .gauge-value {
+      font-size: 2rem;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+
+    .gauge-unit {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--neon-cyan);
+    }
+
+    .gauge-subtext {
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      margin-top: 4px;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 3px 10px;
+      border-radius: 99px;
+    }
+
+    .gauge-unit:empty { display:none; }
+
+    .ping-badge-bar {
+      margin-top: 3px;
+    }
+
+    .ping-badge-bar {
+      margin-top: 3px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: rgba(10, 14, 23, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 99px;
+      padding: 6px 16px;
+      font-size: 0.78rem;
+    }
+
+    .ping-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 8px #10b981;
+      display: inline-block;
+    }
+
+    .grid-metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .metric-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .metric-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .metric-icon-tag {
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .metric-val {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .metric-detail {
+      font-size: 0.72rem;
+      color: var(--text-dim);
+    }
+
+    .btn-renew-main {
+      width: 100%;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      border: none;
+      border-radius: 16px;
+      padding: 18px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 10px 30px rgba(16, 185, 129, 0.35);
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      transition: transform 0.1s ease;
+    }
+
+    .btn-renew-main:active {
+      transform: scale(0.98);
+    }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(12px);
+      z-index: 999;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      background: #0f1422;
+      border-top: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 28px 28px 0 0;
+      padding: 24px 20px 34px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .modal-close-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: none;
+      color: #fff;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+
+    .plan-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .plan-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 16px 12px;
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .plan-btn.selected {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.3), rgba(6, 182, 212, 0.3));
+      border-color: var(--neon-cyan);
+      box-shadow: 0 0 15px rgba(6, 182, 212, 0.3);
+    }
+
+    .sim-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .sim-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 12px 6px;
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .sim-btn.selected {
+      border-color: var(--primary);
+      background: rgba(99, 102, 241, 0.25);
+    }
+
+    .input-field-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .field-input {
+      background: rgba(10, 14, 23, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 12px 14px;
+      color: #fff;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .field-input:focus {
+      border-color: var(--neon-cyan);
+    }
+
+    .btn-send-whatsapp {
+      background: #25D366;
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 16px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 10px 25px rgba(37, 211, 102, 0.35);
+      margin-top: 6px;
+    }
+
+    footer {
+      width: 100%;
+      text-align: center;
+      padding: 18px 0 10px;
+      font-size: 0.78rem;
+      color: var(--text-dim);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .update-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 14px;
+      border-radius: 99px;
+      background: rgba(6, 182, 212, 0.15);
+      border: 1px solid var(--neon-cyan);
+      color: var(--neon-cyan);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      width: fit-content;
+    }
+
+    .update-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #fff;
+      margin-top: 2px;
+    }
+
+    .update-changelog-card {
+      background: rgba(10, 14, 23, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      max-height: 120px;
+      overflow-y: auto;
+    }
+
+    .update-progress-wrap {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .update-progress-track {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .update-progress-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--neon-cyan), var(--neon-purple));
+      border-radius: 99px;
+      transition: width 0.2s ease;
+    }
+
+    .update-progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .update-btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .btn-update-cancel {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text-muted);
+      border-radius: 14px;
+      padding: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-update-action {
+      flex: 2;
+      background: linear-gradient(135deg, var(--primary), var(--neon-cyan));
+      border: none;
+      color: #fff;
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Slide Navigation Tabs */
+    .nav-slide-tabs {
+      display: flex;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 99px;
+      padding: 4px;
+      gap: 6px;
+      width: 100%;
+      margin-bottom: 4px;
+    }
+
+    .nav-slide-pill {
+      flex: 1;
+      padding: 10px 14px;
+      border: 1px solid transparent;
+      border-radius: 99px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .nav-slide-pill.active {
+      background: rgba(6, 182, 212, 0.16);
+      color: var(--neon-cyan);
+      border-color: rgba(6, 182, 212, 0.35);
+      box-shadow: 0 0 15px rgba(6, 182, 212, 0.25);
+    }
+
+    .vpn-live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #64748b;
+      transition: background 0.3s;
+    }
+
+    .vpn-live-dot.active {
+      background: #10b981;
+      box-shadow: 0 0 8px #10b981;
+    }
+
+    /* Slider Viewport and Track */
+    .slider-viewport {
+      width: 100%;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .slider-track {
+      display: flex;
+      width: 200%;
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .slide-pane {
+      width: 50%;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding: 2px 2px 8px;
+    }
+
+    /* VPN Slide Styles */
+    .vpn-hero-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+    }
+
+    .vpn-badge-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.05);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      width: fit-content;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .vpn-badge-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #64748b;
+      transition: all 0.3s;
+    }
+
+    .vpn-badge-dot.connected {
+      background: #10b981;
+      box-shadow: 0 0 10px #10b981;
+    }
+
+    .vpn-badge-dot.connecting {
+      background: var(--neon-cyan);
+      box-shadow: 0 0 10px var(--neon-cyan);
+      animation: blink 0.8s infinite alternate;
+    }
+
+    .vpn-hero-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .vpn-hero-sub {
+      font-size: 0.82rem;
+      color: var(--neon-cyan);
+      font-weight: 600;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Central Power Button */
+    .vpn-power-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 0 14px;
+      gap: 12px;
+    }
+
+    .vpn-power-ring {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      border: 2px dashed rgba(6, 182, 212, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: all 0.4s ease;
+    }
+
+    .vpn-power-ring.connected {
+      border-color: #10b981;
+      border-style: solid;
+      box-shadow: 0 0 35px rgba(16, 185, 129, 0.3);
+      animation: none;
+    }
+
+    .vpn-power-ring.connecting {
+      border-color: #ef4444;
+      animation: connectingRingPulse 0.9s ease-in-out infinite alternate;
+    }
+
+    @keyframes connectingRingPulse {
+      from { transform: scale(0.985); box-shadow: 0 0 0 rgba(239, 68, 68, 0); }
+      to { transform: scale(1.025); box-shadow: 0 0 24px rgba(239, 68, 68, 0.26); }
+    }
+
+    .vpn-power-ring.connected::after {
+      content: '';
+      position: absolute;
+      inset: -3px;
+      border: 2px solid rgba(67, 201, 157, 0.88);
+      border-radius: 50%;
+      pointer-events: none;
+      animation: connectedRippleLoop 5s ease-in-out infinite;
+    }
+
+    @keyframes connectedRippleLoop {
+      0% { transform: scale(0.9); opacity: 0.95; }
+      18% { transform: scale(1.34); opacity: 0; }
+      18.01%, 100% { transform: scale(0.9); opacity: 0; }
+    }
+
+    .btn-vpn-power.connected-enter {
+      animation: connectedButtonBloom 0.72s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    @keyframes connectedButtonBloom {
+      0% { transform: scale(0.92); filter: brightness(0.9); }
+      58% { transform: scale(1.07); filter: brightness(1.22); }
+      100% { transform: scale(1); filter: brightness(1); }
+    }
+
+    .btn-vpn-power {
+      width: 116px;
+      height: 116px;
+      border-radius: 50%;
+      border: none;
+      background: radial-gradient(circle at 35% 35%, #252054 0%, #0c0f1a 80%);
+      color: #94a3b8;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6), 0 0 20px rgba(99, 102, 241, 0.25);
+      transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .btn-vpn-power:active {
+      transform: scale(0.94);
+    }
+
+    .btn-vpn-power.connected {
+      background: radial-gradient(circle at 35% 35%, #059669 0%, #064e3b 85%);
+      color: #fff;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6), 0 0 35px rgba(16, 185, 129, 0.65);
+    }
+
+    .btn-vpn-power.connecting {
+      background: radial-gradient(circle at 35% 35%, #ef4444 0%, #7f1d1d 85%);
+      color: #fff;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6), 0 0 30px rgba(239, 68, 68, 0.5);
+    }
+
+    .vpn-status-text {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .vpn-timer-text {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--neon-cyan);
+      letter-spacing: 0.04em;
+    }
+
+    /* Live Stats Grid */
+    .vpn-stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .vpn-stat-box {
+      background: rgba(15, 20, 32, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .vpn-stat-label {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .vpn-stat-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    /* Remaining Quota Card */
+    .vpn-quota-card {
+      background: rgba(15, 20, 32, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .vpn-quota-progress-track {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .vpn-quota-progress-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--neon-cyan), var(--neon-purple));
+      border-radius: 99px;
+      transition: width 0.4s ease;
+    }
+
+    /* Config Import Card */
+    .vpn-config-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      backdrop-filter: blur(12px);
+    }
+
+    .config-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .config-badge.empty {
+      background: rgba(239, 68, 68, 0.15);
+      color: #ef4444;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .config-badge.loaded {
+      background: rgba(16, 185, 129, 0.15);
+      color: #10b981;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .btn-import-config {
+      flex: 1;
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.2), rgba(99, 102, 241, 0.2));
+      border: 1px solid var(--neon-cyan);
+      color: #fff;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: all 0.2s;
+    }
+
+    .btn-import-config:active {
+      transform: scale(0.97);
+    }
+
+    .btn-clear-config {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text-dim);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: all 0.2s;
+    }
+
+    .btn-clear-config:hover {
+      color: #ef4444;
+      border-color: rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-edit-config {
+      flex: 1;
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.25), rgba(99, 102, 241, 0.25));
+      border: 1px solid var(--neon-purple);
+      color: #fff;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+    .btn-edit-config:active {
+      transform: scale(0.97);
+    }
+
+    /* Netmod-Style Config Editor Modal */
+    .editor-sheet {
+      max-height: 88vh;
+      padding: 20px 18px 24px;
+      background: #0d111d;
+      border: 1px solid rgba(6, 182, 212, 0.3);
+      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.8), 0 0 20px rgba(6, 182, 212, 0.15);
+    }
+
+    .editor-scroll-body {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+      padding-right: 4px;
+      max-height: 72vh;
+    }
+
+    .editor-scroll-body::-webkit-scrollbar {
+      width: 4px;
+    }
+    .editor-scroll-body::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 4px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .editor-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--neon-cyan);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .editor-input, .editor-select, .editor-textarea {
+      width: 100%;
+      background: rgba(15, 20, 32, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      color: #fff;
+      font-family: 'JetBrains Mono', monospace;
+      outline: none;
+      transition: border-color 0.2s;
+      box-sizing: border-box;
+    }
+
+    .editor-input:focus, .editor-select:focus, .editor-textarea:focus {
+      border-color: var(--neon-cyan);
+      box-shadow: 0 0 10px rgba(6, 182, 212, 0.25);
+    }
+
+    .editor-select {
+      cursor: pointer;
+    }
+    .editor-select option {
+      background: #0d111d;
+      color: #fff;
+    }
+
+    .editor-textarea {
+      resize: vertical;
+      min-height: 65px;
+      line-height: 1.4;
+      font-size: 0.75rem;
+    }
+
+    .editor-section-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 8px 0 2px;
+    }
+    .editor-section-divider::before, .editor-section-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.1);
+    }
+    .editor-section-divider span {
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .btn-editor-save {
+      background: linear-gradient(135deg, #10b981, #059669);
+      border: none;
+      color: #fff;
+      font-size: 0.82rem;
+      font-weight: 800;
+      border-radius: 10px;
+      padding: 6px 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      transition: all 0.2s;
+    }
+    .btn-editor-save:active {
+      transform: scale(0.95);
+    }
+
+    .btn-editor-submit {
+      width: 100%;
+      background: linear-gradient(135deg, var(--neon-cyan), #6366f1);
+      border: none;
+      color: #fff;
+      font-size: 0.92rem;
+      font-weight: 800;
+      border-radius: 12px;
+      padding: 13px;
+      cursor: pointer;
+      margin-top: 8px;
+      box-shadow: 0 4px 15px rgba(6, 182, 212, 0.35);
+      transition: all 0.2s;
+    }
+    .btn-editor-submit:active {
+      transform: scale(0.98);
+    }
+
+    .vpn-config-hint {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      color: var(--text-dim);
+    }
+
+    /* Multi-Config Profiles Section */
+    .profiles-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .profiles-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .profiles-title {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .profiles-count-badge {
+      font-size: 0.70rem;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: rgba(6, 182, 212, 0.15);
+      color: var(--neon-cyan);
+      font-weight: 800;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .btn-add-profile-header {
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.2), rgba(99, 102, 241, 0.2));
+      border: 1px solid var(--neon-cyan);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 800;
+      border-radius: 8px;
+      padding: 6px 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s;
+    }
+    .btn-add-profile-header:active {
+      transform: scale(0.95);
+      background: var(--neon-cyan);
+      color: #000;
+    }
+    .profiles-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 290px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .profiles-list::-webkit-scrollbar {
+      width: 4px;
+    }
+    .profiles-list::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 4px;
+    }
+    .profile-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      gap: 10px;
+    }
+    .profile-item:hover {
+      background: rgba(30, 41, 59, 0.8);
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+    .profile-item.active {
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.18), rgba(99, 102, 241, 0.14));
+      border: 1.5px solid var(--neon-cyan);
+      box-shadow: 0 0 16px rgba(6, 182, 212, 0.25);
+    }
+    .profile-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
+    }
+    .profile-radio {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.2s;
+    }
+    .profile-item.active .profile-radio {
+      border-color: #10b981;
+      background: #10b981;
+    }
+    .profile-radio-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #fff;
+      display: none;
+    }
+    .profile-item.active .profile-radio-dot {
+      display: block;
+    }
+    .profile-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+    .profile-name {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .profile-item.active .profile-name {
+      color: var(--neon-cyan);
+    }
+    .profile-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .profile-badge {
+      font-size: 0.62rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .badge-vless {
+      background: rgba(99, 102, 241, 0.2);
+      color: #818cf8;
+      border: 1px solid rgba(99, 102, 241, 0.4);
+    }
+    .badge-locked {
+      background: rgba(239, 68, 68, 0.2);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+    .badge-unlocked {
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+    .badge-expired {
+      background: rgba(239, 68, 68, 0.3);
+      color: #fca5a5;
+      border: 1px solid #ef4444;
+    }
+    .profile-server-sub {
+      font-size: 0.70rem;
+      color: var(--text-dim);
+      font-family: 'JetBrains Mono', monospace;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 150px;
+    }
+    .profile-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .btn-profile-act {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-profile-act:hover {
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+    }
+    .btn-profile-act.share:hover {
+      border-color: var(--neon-cyan);
+      color: var(--neon-cyan);
+    }
+    .btn-profile-act.delete:hover {
+      border-color: #ef4444;
+      color: #ef4444;
+    }
+    .btn-profile-act.disabled {
+      opacity: 0.25;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    /* Add Choice Sheet & Option Buttons */
+    .choice-option-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 15px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      color: #fff;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      width: 100%;
+      text-align: left;
+      box-sizing: border-box;
+    }
+    .choice-option-btn:active {
+      transform: scale(0.98);
+      background: rgba(6, 182, 212, 0.15);
+      border-color: var(--neon-cyan);
+    }
+    .choice-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(6, 182, 212, 0.15);
+      color: var(--neon-cyan);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Share Config Modal Styling */
+    .share-tabs {
+      display: flex;
+      background: rgba(15, 23, 42, 0.8);
+      border-radius: 10px;
+      padding: 4px;
+      gap: 4px;
+      margin-bottom: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .share-tab-btn {
+      flex: 1;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.80rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .share-tab-btn.active {
+      background: linear-gradient(135deg, var(--neon-cyan), #6366f1);
+      color: #fff;
+      box-shadow: 0 0 12px rgba(6, 182, 212, 0.3);
+    }
+    .share-preview-box {
+      background: rgba(15, 20, 32, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      color: #fff;
+      word-break: break-all;
+      max-height: 80px;
+      overflow-y: auto;
+      line-height: 1.4;
+    }
+
+    /* Floating Toast Popup */
+    .toast-popup {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(50px);
+      background: rgba(15, 20, 32, 0.95);
+      border: 1px solid var(--neon-cyan);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 99px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), 0 0 20px rgba(6, 182, 212, 0.3);
+      z-index: 10000;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      white-space: nowrap;
+    }
+
+    .toast-popup.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    /* Top VIP Connection Banner (5-Second Cyber HUD) */
+    .vpn-connect-banner {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      max-width: 440px;
+      margin: 0 auto;
+      background: rgba(10, 15, 29, 0.96);
+      border: 1px solid rgba(16, 185, 129, 0.6);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.8), 0 0 25px rgba(16, 185, 129, 0.35);
+      border-radius: 16px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      z-index: 10001;
+      transform: translateY(-130%);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease;
+      overflow: hidden;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .vpn-connect-banner.show {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .vpn-connect-banner-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .vpn-connect-banner-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .vpn-connect-banner-title {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #10b981;
+      letter-spacing: 0.3px;
+    }
+
+    .vpn-connect-banner-sub {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .vpn-connect-banner-progress {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #10b981, #06b6d4);
+      width: 100%;
+      transform: scaleX(0);
+      transform-origin: left;
+    }
+
+    .vpn-connect-banner.show .vpn-connect-banner-progress {
+      animation: bannerCountdown 5s linear forwards;
+    }
+
+    @keyframes bannerCountdown {
+      from { transform: scaleX(1); }
+      to { transform: scaleX(0); }
+    }
+
+  </style>
+</head>
+<body>
+  <style>
+    /* Native-style presentation for the existing WebView controls. */
+    :root { --bg:#0b1319; --card-bg:rgba(19,31,40,.97); --card-border:rgba(190,218,220,.11); --primary:#55cbaa; --neon-cyan:#73e1c2; --neon-purple:#9ab2ff; --neon-pink:#e994ae; --text:#f1f7f6; --text-muted:#91a5aa; --text-dim:#71878e; --radius:18px; }
+    body { min-height:100vh; padding:calc(13px + env(safe-area-inset-top)) 14px calc(96px + env(safe-area-inset-bottom)); background:radial-gradient(ellipse at 85% 0%,rgba(43,119,107,.15),transparent 34%),#0b1319; color:var(--text); }
+    .container { width:100%; max-width:460px; gap:0; }
+    #appMainView { gap:13px; }
+    .app-header { min-height:49px; padding:0 3px 4px; display:flex; align-items:center; gap:10px; }
+    .app-brand-mark { width:36px; height:36px; flex:none; overflow:hidden; border:1px solid rgba(190,218,220,.14); border-radius:12px; background:#14252b; }
+    .app-brand-mark img { width:100%; height:100%; object-fit:cover; }
+    .app-brand-copy { flex:1; display:flex; flex-direction:column; gap:3px; }
+    .app-brand-copy strong { color:var(--text); font-size:.86rem; font-weight:800; letter-spacing:-.025em; }
+    .app-brand-copy span { color:var(--text-muted); font-size:.65rem; }
+    .app-header-state { display:inline-flex; align-items:center; gap:6px; padding:7px 9px; border:1px solid rgba(115,225,194,.13); border-radius:99px; color:#a5e9d9; background:rgba(67,201,157,.07); font-size:.59rem; font-weight:800; letter-spacing:.08em; }
+    .app-header-state-dot { width:6px; height:6px; border-radius:50%; background:#43c99d; box-shadow:0 0 8px rgba(67,201,157,.65); }
+    .nxvpn-wordmark { position:relative; display:inline-flex; align-items:baseline; gap:.025em; padding-bottom:.09em; font-family:'Arial Black','Roboto Black',sans-serif; font-weight:900; font-style:italic; letter-spacing:.015em; line-height:1; text-transform:uppercase; transform:skewX(-5deg); }
+    .nxvpn-wordmark::after { content:''; position:absolute; left:2%; right:2%; bottom:0; height:2px; border-radius:100%; background:linear-gradient(90deg,#e9f4ff 0%,#d946ef 58%,#a855f7 100%); box-shadow:0 0 7px rgba(217,70,239,.48); transform:skewX(-18deg) rotate(-2deg); }
+    .nxvpn-wordmark-light { color:#f4f1ff; }
+    .nxvpn-wordmark-accent { color:#e44be8; text-shadow:0 0 9px rgba(217,70,239,.24); }
+    .slider-viewport { overflow:hidden; }
+    .slider-track { width:400%; align-items:flex-start; }
+    .slide-pane { width:25%; gap:12px; padding:0 1px 12px; }
+    .app-vpn-card { overflow:hidden; border:1px solid rgba(115,225,194,.17); border-radius:20px; background:radial-gradient(ellipse at 52% 65%,rgba(43,148,125,.12),transparent 47%),linear-gradient(150deg,#172832,#111e26 76%); box-shadow:0 14px 32px rgba(0,0,0,.2); }
+    .vpn-hero-card { padding:15px 15px 0; gap:5px; border:0; background:transparent; box-shadow:none; backdrop-filter:none; }
+    .vpn-badge-chip { padding:5px 8px; color:#a4e8d7; background:rgba(67,201,157,.08); font-size:.61rem; }
+    .vpn-badge-dot { width:6px; height:6px; }
+    .vpn-badge-dot.connected { background:#43c99d; box-shadow:0 0 8px #43c99d; }
+    .vpn-hero-title { font-size:1.16rem; letter-spacing:-.035em; }
+    .vpn-hero-sub { color:var(--text-muted); font:500 .69rem 'Plus Jakarta Sans',sans-serif; }
+    .vpn-power-section { padding:16px 0 12px; gap:7px; }
+    .vpn-power-ring { width:122px; height:122px; border:1px solid rgba(115,225,194,.31); background:rgba(115,225,194,.018); box-shadow:0 0 0 8px rgba(115,225,194,.035),inset 0 0 18px rgba(115,225,194,.035); }
+    .vpn-power-ring.connected { border-color:rgba(67,201,157,.72); box-shadow:0 0 0 8px rgba(67,201,157,.045),0 0 28px rgba(67,201,157,.16); }
+    .btn-vpn-power { width:88px; height:88px; color:#bdcbd0; background:radial-gradient(circle at 35% 28%,#273943,#101a20 80%); box-shadow:0 9px 25px rgba(0,0,0,.4),inset 0 0 0 1px rgba(255,255,255,.08); }
+    .btn-vpn-power.connected { color:#09231b; background:linear-gradient(145deg,#a8f2dd,#58cfaf); box-shadow:0 8px 26px rgba(53,190,152,.25),inset 0 1px 0 rgba(255,255,255,.58); }
+    .btn-vpn-power.connecting { color:#fff1f2; background:radial-gradient(circle at 35% 28%,#fb7185 0%,#991b1b 82%); box-shadow:0 8px 26px rgba(0,0,0,.4),0 0 28px rgba(239,68,68,.48); }
+    .btn-vpn-power svg { width:31px; height:31px; }
+    .vpn-status-text { font-size:.76rem; letter-spacing:.09em; }
+    .vpn-timer-text { color:#9fe5d5; font-size:.95rem; }
+    .vpn-stats-grid { gap:9px; }
+    .vpn-stat-box,.vpn-quota-card { border:1px solid var(--card-border); border-radius:15px; background:linear-gradient(145deg,rgba(23,39,48,.97),rgba(17,29,37,.97)); }
+    .vpn-stat-box { min-height:66px; padding:10px 11px; gap:6px; }
+    .vpn-stat-label { gap:4px; color:var(--text-muted); font-size:.64rem; letter-spacing:.02em; }
+    .vpn-stat-label svg { width:12px; height:12px; }
+    .vpn-stat-val { color:var(--text); font-size:.9rem; }
+    .vpn-quota-card { padding:12px; gap:8px; }
+    .vpn-quota-progress-track { height:5px; background:rgba(255,255,255,.09); }
+    .vpn-quota-progress-fill { background:linear-gradient(90deg,#4bc9aa,#91e9cf); }
+    .vpn-config-card { padding:12px 13px; gap:9px; border:0; border-top:1px solid rgba(190,218,220,.1); border-radius:0; background:rgba(6,13,18,.16); backdrop-filter:none; }
+    .vpn-config-card>div:first-child { gap:7px!important; }
+    .vpn-config-card>div:first-child>div:first-child { flex-wrap:wrap; }
+    .vpn-config-card>div:first-child>div:first-child>span:first-child { font-size:.69rem!important; }
+    .vpn-config-card #vpnConfigName { font-size:.75rem!important; }
+    .vpn-config-card #vpnActiveSubMeta { gap:8px; font-size:.6rem!important; }
+    .btn-profile-act { width:29px; height:29px; border-radius:9px; }
+    .profiles-page-heading { padding:5px 3px 3px; }
+    .profiles-page-title { color:var(--text); font-size:1.22rem; font-weight:800; letter-spacing:-.035em; }
+    .profiles-page-subtitle { margin-top:5px; color:var(--text-muted); font-size:.7rem; }
+    .profiles-card { margin-top:0; padding:13px; gap:10px; border-radius:17px; background:linear-gradient(145deg,rgba(19,31,40,.98),rgba(15,25,33,.98)); }
+    .profiles-title { gap:6px; font-size:.75rem; }
+    .btn-add-profile-header { min-height:32px; padding:6px 9px; border-color:rgba(115,225,194,.22); border-radius:9px; color:#dff8f1; background:rgba(67,201,157,.08); font-size:.64rem; }
+    .profiles-list { max-height:none; }
+    .profile-item { padding:10px; border-color:rgba(190,218,220,.09); border-radius:11px; background:rgba(6,13,18,.23); }
+    .app-bottom-nav { position:fixed; z-index:100; left:50%; bottom:calc(10px + env(safe-area-inset-bottom)); width:min(458px,calc(100% - 24px)); margin:0; padding:6px; display:grid; grid-template-columns:repeat(4,1fr); gap:4px; border:1px solid rgba(190,218,220,.12); border-radius:17px; background:rgba(14,24,31,.96); box-shadow:0 12px 35px rgba(0,0,0,.38); backdrop-filter:blur(18px); transform:translateX(-50%); }
+    .app-bottom-nav .nav-slide-pill { position:relative; min-height:48px; padding:5px 7px; display:flex; flex-direction:column; gap:3px; border:0; border-radius:11px; color:#8ea1a5; font-size:.61rem; }
+    .app-bottom-nav .nav-slide-pill.active { color:var(--neon-cyan); background:rgba(115,225,194,.09); box-shadow:none; }
+    .app-bottom-nav #tabProfilesBtn.active { color:var(--neon-cyan); background:rgba(115,225,194,.09); }
+    .app-bottom-nav .vpn-live-dot { position:absolute; top:7px; right:calc(50% - 16px); width:5px; height:5px; }
+    #accountLoginPrompt { padding:20px 15px!important; border-radius:18px!important; background:linear-gradient(145deg,rgba(19,31,40,.98),rgba(15,25,33,.98))!important; }
+    #accountLoginPrompt .login-input { border-radius:12px; background:rgba(6,13,18,.75); }
+    #accountLoginPrompt .btn-login,.btn-renew-main { min-height:46px; border-radius:13px; color:#08231b; background:linear-gradient(135deg,#62d8b9,#40bd9d); box-shadow:0 8px 20px rgba(53,190,152,.18); font-size:.83rem; }
+    #accountLoggedIn { gap:12px!important; }
+    #accountLoggedIn .top-bar { padding:2px; }
+    #accountLoggedIn .profile-switch-btn { border-radius:10px; }
+    #accountLoggedIn .hero-gauge-card,#accountLoggedIn .metric-card { border-color:var(--card-border); border-radius:16px; background:linear-gradient(145deg,rgba(19,31,40,.98),rgba(15,25,33,.98)); }
+    #accountLoggedIn .gauge-wrapper { width:230px; height:158px; }
+    #accountLoggedIn .gauge-center-content { top:52%; }
+    #accountLoggedIn .gauge-value { font-size:1.95rem; }
+    #accountLoggedIn .grid-metrics { gap:9px; }
+    #accountLoggedIn .metric-card { padding:12px; gap:5px; }
+    #accountLoggedIn .metric-val { font-size:1.02rem; }
+    .modal-overlay { align-items:flex-end; padding:0 10px; }
+    .modal-sheet { border-radius:23px 23px 0 0; border-color:rgba(190,218,220,.13); background:#13212a; padding-bottom:calc(24px + env(safe-area-inset-bottom)); }
+    .toast-popup { bottom:calc(82px + env(safe-area-inset-bottom)); }
+    @media(max-width:380px) { body { padding-left:11px; padding-right:11px; } .vpn-config-card>div:first-child { align-items:flex-start!important; } .vpn-config-card>div:first-child>div:first-child { max-width:58%; } .vpn-config-card .btn-profile-act { width:26px; height:26px; } .app-bottom-nav { width:calc(100% - 20px); } }
+    /* Dark navy preview palette, matched to the supplied color reference. */
+    :root { --bg:#0b0d1b; --card-bg:rgba(20,22,42,.97); --card-border:rgba(125,139,255,.14); --primary:#6878ef; --neon-cyan:#8190ff; --neon-purple:#a395ff; --text:#f4f4ff; --text-muted:#a0a5bf; --text-dim:#70758f; }
+    body { background:radial-gradient(ellipse at 82% 0%,rgba(76,78,160,.14),transparent 36%),#0b0d1b; }
+    .app-brand-mark { border-color:rgba(125,139,255,.18); background:#15172d; }
+    .app-vpn-card { border-color:rgba(125,139,255,.2); background:radial-gradient(ellipse at 52% 65%,rgba(91,99,205,.1),transparent 48%),linear-gradient(150deg,#181a32,#111326 78%); }
+    .vpn-badge-chip { color:#b9c0ff; background:rgba(111,125,240,.1); }
+    .vpn-power-ring { border-color:rgba(129,144,255,.32); background:rgba(129,144,255,.025); box-shadow:0 0 0 8px rgba(129,144,255,.045),inset 0 0 18px rgba(129,144,255,.04); }
+    .btn-vpn-power { background:radial-gradient(circle at 35% 28%,#303354,#121426 82%); }
+    .vpn-timer-text { color:#b3bbff; }
+    .vpn-stat-box,.vpn-quota-card { background:linear-gradient(145deg,rgba(25,27,51,.98),rgba(16,18,37,.98)); }
+    .vpn-quota-progress-fill { background:linear-gradient(90deg,#6677ee,#a397ff); }
+    .vpn-config-card { border-top-color:rgba(125,139,255,.15); background:rgba(6,8,20,.25); }
+    .profiles-card,#accountLoginPrompt,#accountLoggedIn .hero-gauge-card,#accountLoggedIn .metric-card { background:linear-gradient(145deg,rgba(24,26,49,.98),rgba(15,17,35,.98)); }
+    .btn-add-profile-header { border-color:rgba(129,144,255,.25); color:#dce0ff; background:rgba(104,120,239,.12); }
+    .profile-item { border-color:rgba(125,139,255,.13); background:rgba(6,8,20,.28); }
+    .app-bottom-nav { border-color:rgba(125,139,255,.16); background:rgba(15,17,36,.97); }
+    .app-bottom-nav .nav-slide-pill { color:#9a9fb7; }
+    .app-bottom-nav .nav-slide-pill.active,.app-bottom-nav #tabProfilesBtn.active { color:var(--neon-cyan); background:rgba(129,144,255,.12); }
+    #accountLoginPrompt .btn-login,.btn-renew-main { color:#fff; background:linear-gradient(135deg,#6878ef,#8c78ed); box-shadow:0 8px 20px rgba(104,120,239,.2); }
+    .modal-sheet { border-color:rgba(125,139,255,.18); background:#15172d; }
+    .speedtest-page { display:flex; flex-direction:column; gap:14px; padding:3px 1px 14px; }
+    .speedtest-heading { padding:5px 3px 2px; }
+    .speedtest-title { color:var(--text); font-size:1.25rem; font-weight:800; letter-spacing:-.04em; }
+    .speedtest-subtitle { margin-top:5px; color:var(--text-muted); font-size:.7rem; }
+    .speedtest-card { overflow:hidden; padding:17px 14px 14px; border:1px solid rgba(129,144,255,.18); border-radius:20px; background:radial-gradient(ellipse at 50% 72%,rgba(104,120,239,.14),transparent 48%),linear-gradient(150deg,#191b35,#111326 78%); box-shadow:0 14px 32px rgba(0,0,0,.22); text-align:center; }
+    .speedtest-server { display:flex; justify-content:center; align-items:center; gap:7px; color:#a9aec7; font-size:.65rem; font-weight:700; }
+    .speedtest-server-dot { width:7px; height:7px; border-radius:50%; background:#43c99d; box-shadow:0 0 9px rgba(67,201,157,.65); }
+    .speedtest-dial { position:relative; width:226px; height:142px; margin:18px auto 3px; overflow:hidden; }
+    .speedtest-dial svg { width:100%; height:100%; overflow:visible; }
+    .speedtest-arc-track,.speedtest-arc-value { fill:none; stroke-width:12; stroke-linecap:round; }
+    .speedtest-arc-track { stroke:rgba(160,165,191,.14); }
+    .speedtest-arc-value { stroke:url(#speedGradient); stroke-dasharray:1; stroke-dashoffset:1; filter:drop-shadow(0 0 7px rgba(129,144,255,.55)); transition:stroke-dashoffset .26s ease; }
+    .speedtest-reading { position:absolute; inset:auto 0 10px; display:flex; flex-direction:column; align-items:center; gap:2px; }
+    .speedtest-phase { min-height:13px; color:#a0a5bf; font-size:.6rem; font-weight:800; letter-spacing:.14em; text-transform:uppercase; }
+    .speedtest-value { color:#f5f4ff; font-size:2.55rem; font-weight:800; letter-spacing:-.06em; line-height:1.05; font-variant-numeric:tabular-nums; }
+    .speedtest-unit { color:#a0a5bf; font-size:.68rem; font-weight:700; }
+    .speedtest-metrics { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:13px; }
+    .speedtest-metric { min-width:0; padding:10px 5px 9px; border:1px solid rgba(125,139,255,.12); border-radius:13px; background:rgba(7,9,22,.35); }
+    .speedtest-metric-label { display:flex; align-items:center; justify-content:center; gap:4px; color:#a0a5bf; font-size:.58rem; font-weight:800; letter-spacing:.04em; text-transform:uppercase; }
+    .speedtest-metric-value { margin-top:6px; color:#f4f4ff; font-size:1.02rem; font-weight:800; font-variant-numeric:tabular-nums; }
+    .speedtest-metric-unit { margin-left:2px; color:#a0a5bf; font-size:.57rem; font-weight:600; }
+    .speedtest-start { width:100%; min-height:47px; margin-top:13px; border:0; border-radius:13px; color:#fff; background:linear-gradient(135deg,#6878ef,#8c78ed); box-shadow:0 8px 20px rgba(104,120,239,.22); font:800 .82rem 'Plus Jakarta Sans',sans-serif; letter-spacing:.03em; cursor:pointer; }
+    .speedtest-start:disabled { opacity:.8; cursor:default; }
+    .speedtest-note { margin-top:10px; color:#858aa4; font-size:.59rem; line-height:1.45; }
+    .speedtest-result-card { padding:13px; border:1px solid rgba(125,139,255,.12); border-radius:16px; background:linear-gradient(145deg,rgba(24,26,49,.98),rgba(15,17,35,.98)); }
+    .speedtest-result-title { color:#e5e6f7; font-size:.72rem; font-weight:800; }
+    .speedtest-result-line { display:flex; justify-content:space-between; gap:10px; margin-top:9px; color:#a0a5bf; font-size:.66rem; }
+    .speedtest-result-line strong { color:#eef0ff; font-weight:700; }
+    .app-bottom-nav #tabSpeedBtn.active { color:var(--neon-cyan); background:rgba(129,144,255,.12); }
+    @media(max-width:380px) { .app-bottom-nav .nav-slide-pill { padding-left:3px; padding-right:3px; font-size:.57rem; } .app-bottom-nav .nav-slide-pill svg { width:17px; height:17px; } .speedtest-dial { width:210px; } }
+  </style>
+
+  <!-- Top VIP 5-Second Connection Popup -->
+  <div class="vpn-connect-banner" id="vpnConnectBanner">
+    <div class="vpn-connect-banner-icon">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+        <polyline points="9 12 11 14 15 10"></polyline>
+      </svg>
+    </div>
+    <div class="vpn-connect-banner-content">
+      <div class="vpn-connect-banner-title"><span class="nxvpn-wordmark"><span class="nxvpn-wordmark-light">Nx</span><span class="nxvpn-wordmark-accent">VPN</span></span></div>
+      <div class="vpn-connect-banner-sub">Connected Successfully &bull; Core Active</div>
+    </div>
+    <div class="vpn-connect-banner-progress"></div>
+  </div>
+
+  <div id="splashView">
+    <div class="splash-orb splash-orb-1"></div>
+    <div class="splash-orb splash-orb-2"></div>
+    <div class="splash-logo-wrap">
+      <svg class="splash-frame-draw" viewBox="0 0 180 180" aria-hidden="true">
+        <defs>
+          <linearGradient id="introFrameGradient" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#f0abfc"></stop>
+            <stop offset="48%" stop-color="#e879f9"></stop>
+            <stop offset="100%" stop-color="#c026d3"></stop>
+          </linearGradient>
+        </defs>
+        <rect x="5" y="5" width="170" height="170" rx="38" pathLength="1"></rect>
+      </svg>
+      <img src="logo.png" class="splash-logo" alt="NxVPN Logo">
+    </div>
+    <div class="splash-title-wrap" role="img" aria-label="NxVPN">
+      <svg class="splash-title-svg" viewBox="0 0 360 88" aria-hidden="true">
+        <text class="splash-title-light" x="18" y="64" textLength="120" lengthAdjust="spacingAndGlyphs">Nx</text>
+        <text class="splash-title-accent" x="142" y="64" textLength="190" lengthAdjust="spacingAndGlyphs">VPN</text>
+        <path class="splash-title-underline" d="M 16 80 Q 112 75 180 80 T 344 77" pathLength="1"></path>
+      </svg>
+    </div>
+    <div class="splash-credits">
+      <div class="splash-credit-line" data-intro-write="A Product Of Nishu Store" style="--credit-delay:4.25s" aria-label="A Product Of Nishu Store"></div>
+      <div class="splash-credit-line" data-intro-write="By Thushani Nimesha" style="--credit-delay:5.35s" aria-label="By Thushani Nimesha"></div>
+    </div>
+  </div>
+
+  <div class="container">
+
+    <div id="appMainView">
+      <div class="app-header">
+        <div class="app-brand-mark"><img src="logo.png" alt=""></div>
+        <div class="app-brand-copy"><strong><span class="nxvpn-wordmark"><span class="nxvpn-wordmark-light">Nx</span><span class="nxvpn-wordmark-accent">VPN</span></span></strong><span>VPN client</span></div>
+      </div>
+
+      <!-- Slider Viewport & Track -->
+      <div class="slider-viewport" id="sliderViewport">
+        <div class="slider-track" id="sliderTrack">
+
+          <!-- Slide 1: Nishu VPN Client (Default Screen - 100% visible immediately) -->
+          <div class="slide-pane" id="vpnSlide">
+            <section class="app-vpn-card">
+             <div class="vpn-hero-card">
+              <div class="vpn-badge-chip">
+                <span class="vpn-badge-dot" id="vpnBadgeDot"></span>
+                <span id="vpnTunnelStatus">TUNNEL DISCONNECTED</span>
+              </div>
+              <div class="vpn-hero-title"><span class="nxvpn-wordmark"><span class="nxvpn-wordmark-light">Nx</span><span class="nxvpn-wordmark-accent">VPN</span></span></div>
+              <div class="vpn-hero-sub" id="vpnSubTitle">Encrypted V2Ray Core</div>
+            </div>
+
+            <!-- Central Power Button Section -->
+            <div class="vpn-power-section">
+              <div class="vpn-power-ring" id="vpnPowerRing">
+                <button class="btn-vpn-power" id="btnVpnPower" onclick="toggleVpn()" aria-label="Toggle VPN">
+                  <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path>
+                    <line x1="12" y1="2" x2="12" y2="12"></line>
+                  </svg>
+                </button>
+              </div>
+              <div class="vpn-status-text" id="vpnStatusText">TAP TO CONNECT</div>
+              <div class="vpn-timer-text" id="vpnTimerText">00:00:00</div>
+            </div>
+
+            <!-- Live Real-Time Speed Stats -->
+            <div class="vpn-stats-grid">
+              <div class="vpn-stat-box">
+                <div class="vpn-stat-label">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--neon-cyan)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -2px; margin-right: 4px; display: inline-block;"><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                  <span>Download Speed</span>
+                </div>
+                <div class="vpn-stat-val" id="vpnDownSpeed">0 B/s</div>
+              </div>
+              <div class="vpn-stat-box">
+                <div class="vpn-stat-label">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--neon-purple)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -2px; margin-right: 4px; display: inline-block;"><polyline points="17 14 12 9 7 14"></polyline><line x1="12" y1="9" x2="12" y2="21"></line></svg>
+                  <span>Upload Speed</span>
+                </div>
+                <div class="vpn-stat-val" id="vpnUpSpeed">0 B/s</div>
+              </div>
+            </div>
+
+            <!-- Remaining Quota Sync Card -->
+            <div class="vpn-quota-card">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Remaining Quota</span>
+                <span style="font-family: 'JetBrains Mono', monospace; font-size: 0.88rem; font-weight: 800; color: var(--neon-cyan);" id="vpnQuotaRemaining">&infin;</span>
+              </div>
+              <div class="vpn-quota-progress-track">
+                <div class="vpn-quota-progress-fill" id="vpnQuotaFill"></div>
+              </div>
+              <div style="font-size: 0.72rem; color: var(--text-dim);" id="vpnQuotaNote">Synchronized with your portal subscription</div>
+            </div>
+
+            <!-- Active VPN Profile Card -->
+            <div class="vpn-config-card">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div style="display: flex; align-items: center; gap: 6px;">
+                  <span style="font-size: 0.82rem; font-weight: 800; color: #fff;">Active Profile</span>
+                  <span class="config-badge empty" id="vpnConfigBadge">Not Loaded</span>
+                </div>
+                <div style="display: flex; gap: 6px;">
+                  <button class="btn-profile-act share" onclick="shareActiveConfig()" title="Share Active Config">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+                  </button>
+                  <button class="btn-profile-act" id="btnEditActiveConfig" onclick="openConfigEditorFromActive()" title="Edit Configuration">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                  </button>
+                  <button class="btn-profile-act delete" onclick="clearSavedConfig()" title="Clear Active Config">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                  </button>
+                </div>
+              </div>
+              <div style="font-size: 0.90rem; font-weight: 800; color: var(--neon-cyan); word-break: break-all;" id="vpnConfigName">No VIP link imported</div>
+              <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.72rem; color: var(--text-dim);" id="vpnActiveSubMeta">
+                <span id="vpnActiveServerMeta">Server: None</span>
+                <span id="vpnActiveLockMeta" style="color: #34d399;">Unlocked</span>
+              </div>
+            </div>
+            </section>
+
+          </div>
+
+          <!-- Saved VPN Config Profiles -->
+          <div class="slide-pane" id="profilesSlide">
+            <div class="profiles-page-heading">
+              <div class="profiles-page-title">Profiles</div>
+              <div class="profiles-page-subtitle">Your saved VPN configurations</div>
+            </div>
+            <div class="profiles-card" id="profilesCard">
+              <div class="profiles-header">
+                <div class="profiles-title">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--neon-cyan)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect><rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect><line x1="6" y1="6" x2="6.01" y2="6"></line><line x1="6" y1="18" x2="6.01" y2="18"></line></svg>
+                  <span>Config Profiles</span>
+                  <span class="profiles-count-badge" id="profilesCountBadge">0</span>
+                </div>
+                <button class="btn-add-profile-header" onclick="openAddConfigModal()">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                  <span>Add Config</span>
+                </button>
+              </div>
+              <div class="profiles-list" id="profilesListContainer"></div>
+            </div>
+          </div>
+
+          <!-- My Account / Subscription Portal -->
+          <div class="slide-pane" id="accountSlide">
+            <!-- Account Login Prompt (Shown if not logged in) -->
+            <div id="accountLoginPrompt" style="display: flex; flex-direction: column; gap: 14px; text-align: center; padding: 24px 12px; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: var(--radius);">
+              <img src="logo.png" class="brand-logo-img" alt="Logo" style="margin: 0 auto; width: 68px; height: 68px;">
+              <div>
+                <h2 style="font-size: 1.25rem; font-weight: 800; color: #fff; margin-bottom: 6px;">Connect Account</h2>
+                <p style="font-size: 0.82rem; color: var(--text-muted); line-height: 1.4;">Paste your subscription link or ID to check remaining GB and renew packages</p>
+              </div>
+              <div class="login-box" style="margin-top: 6px;">
+                <input type="text" id="initialSubInput" class="login-input" placeholder="Paste Subscription ID or Link" autocomplete="off">
+                <button class="btn-login" id="initialLoginBtn">
+                  <span>Connect Profile</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Account Logged In (Shown if logged in) -->
+            <div id="accountLoggedIn" style="display: none; flex-direction: column; gap: 16px;">
+              <div class="top-bar">
+                <div class="user-greeting-wrap">
+                  <img src="logo.png" class="user-avatar-img" alt="Logo">
+                  <div>
+                    <div class="greeting-text">Welcome back</div>
+                    <div class="client-name-title">Hello, <span id="displayClientName">Client</span></div>
+                  </div>
+                </div>
+                <button class="profile-switch-btn" id="switchProfileBtn">Profiles</button>
+              </div>
+
+              <div class="profile-chips-bar" id="profileChips"></div>
+
+              <div class="hero-gauge-card">
+                <div class="gauge-wrapper">
+                  <svg class="gauge-svg" viewBox="0 0 200 125" role="img" aria-label="Quota usage gauge">
+                    <defs>
+                      <linearGradient id="cyanPurpleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#06b6d4" />
+                        <stop offset="100%" stop-color="#a855f7" />
+                      </linearGradient>
+                    </defs>
+                    <path class="gauge-arc-bg" d="M 20 112 A 80 80 0 0 1 180 112" />
+                    <path class="gauge-arc-progress" id="gaugeProgress" d="M 20 112 A 80 80 0 0 1 180 112" />
+                  </svg>
+                  <div class="gauge-center-content">
+                    <span class="gauge-label" id="gaugeSubLabel">Remaining</span>
+                    <span class="gauge-value" id="gaugeRemaining">&infin;</span>
+                    <span class="gauge-unit" id="gaugeUnit"></span>
+                    <span class="gauge-subtext" id="gaugePercent">-</span>
+                  </div>
+                </div>
+
+                <div class="ping-badge-bar">
+                  <div><span class="ping-dot"></span> <span id="onlineState">Node Active</span></div>
+                  <div>Ping: <span id="pingMs" style="color: var(--neon-cyan); font-weight: 700;">42ms</span></div>
+                </div>
+              </div>
+
+              <div class="grid-metrics">
+                <div class="metric-card">
+                  <div class="metric-header">
+                    <span>Downloaded</span>
+                    <span class="metric-icon-tag" style="color: var(--neon-cyan);">&darr; IN</span>
+                  </div>
+                  <div class="metric-val" id="downVal">0.00 GB</div>
+                  <div class="metric-detail">Inbound traffic</div>
+                </div>
+
+                <div class="metric-card">
+                  <div class="metric-header">
+                    <span>Uploaded</span>
+                    <span class="metric-icon-tag" style="color: var(--neon-purple);">&uarr; OUT</span>
+                  </div>
+                  <div class="metric-val" id="upVal">0.00 GB</div>
+                  <div class="metric-detail">Outbound traffic</div>
+                </div>
+
+                <div class="metric-card">
+                  <div class="metric-header">
+                    <span>Days Left</span>
+                    <span class="metric-icon-tag" style="color: #10b981;">DAYS</span>
+                  </div>
+                  <div class="metric-val" id="daysLeftVal">&infin;</div>
+                  <div class="metric-detail" id="expiryDateVal">No Expiry</div>
+                </div>
+
+                <div class="metric-card">
+                  <div class="metric-header">
+                    <span>Total Used</span>
+                    <span class="metric-icon-tag" style="color: var(--neon-pink);">DATA</span>
+                  </div>
+                  <div class="metric-val" id="totalUsedVal">0.00 GB</div>
+                  <div class="metric-detail" id="quotaDesc">Unlimited</div>
+                </div>
+              </div>
+
+              <button class="btn-renew-main" id="openRenewBtn">
+                <span>Renew Package</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- In-app public network speed test -->
+          <div class="slide-pane" id="speedTestSlide">
+            <section class="speedtest-page" aria-label="Internet speed test">
+              <div class="speedtest-heading">
+                <div class="speedtest-title">Speed Test</div>
+                <div class="speedtest-subtitle">Check your connection in real time</div>
+              </div>
+
+              <div class="speedtest-card">
+                <div class="speedtest-server"><span class="speedtest-server-dot"></span><span id="speedTestServer">Public test server · Auto</span></div>
+                <div class="speedtest-dial" aria-hidden="true">
+                  <svg viewBox="0 0 240 155">
+                    <defs><linearGradient id="speedGradient" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#25b7f0"/><stop offset="100%" stop-color="#9b73ff"/></linearGradient></defs>
+                    <path class="speedtest-arc-track" d="M 22 135 A 98 98 0 0 1 218 135" pathLength="1"/>
+                    <path class="speedtest-arc-value" id="speedTestArc" d="M 22 135 A 98 98 0 0 1 218 135" pathLength="1"/>
+                  </svg>
+                  <div class="speedtest-reading">
+                    <div class="speedtest-phase" id="speedTestPhase">Ready to test</div>
+                    <div class="speedtest-value" id="speedTestValue">—</div>
+                    <div class="speedtest-unit">Mbps</div>
+                  </div>
+                </div>
+
+                <div class="speedtest-metrics">
+                  <div class="speedtest-metric">
+                    <div class="speedtest-metric-label"><span style="color:#58c8ff">↓</span> Download</div>
+                    <div class="speedtest-metric-value"><span id="speedTestDownload">—</span><span class="speedtest-metric-unit">Mbps</span></div>
+                  </div>
+                  <div class="speedtest-metric">
+                    <div class="speedtest-metric-label"><span style="color:#b18bff">↑</span> Upload</div>
+                    <div class="speedtest-metric-value"><span id="speedTestUpload">—</span><span class="speedtest-metric-unit">Mbps</span></div>
+                  </div>
+                  <div class="speedtest-metric">
+                    <div class="speedtest-metric-label"><span style="color:#7ddbbd">◷</span> Ping</div>
+                    <div class="speedtest-metric-value"><span id="speedTestPing">—</span><span class="speedtest-metric-unit">ms</span></div>
+                  </div>
+                </div>
+                <button class="speedtest-start" id="speedTestStartBtn" onclick="startInAppSpeedTest()">START TEST</button>
+                <div class="speedtest-note">Uses a public Cloudflare test server and transfers up to about 100 MB. Data may count toward your VPN quota when connected.</div>
+              </div>
+
+              <div class="speedtest-result-card">
+                <div class="speedtest-result-title">Test details</div>
+                <div class="speedtest-result-line"><span>Connection</span><strong id="speedTestConnection">Ready</strong></div>
+                <div class="speedtest-result-line"><span>Test server</span><strong>Cloudflare · Auto</strong></div>
+                <div class="speedtest-result-line"><span>Last test</span><strong id="speedTestLastRun">Not tested</strong></div>
+              </div>
+            </section>
+          </div>
+
+        </div>
+      </div>
+
+      <nav class="nav-slide-tabs app-bottom-nav" aria-label="App navigation">
+        <button class="nav-slide-pill active" id="tabVpnBtn" onclick="switchMainTab('vpn')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/></svg>
+          <span>Home</span>
+        </button>
+        <button class="nav-slide-pill" id="tabProfilesBtn" onclick="openProfilesSection()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 17.5h.01"/></svg>
+          <span>Profiles</span>
+        </button>
+        <button class="nav-slide-pill" id="tabAccountBtn" onclick="switchMainTab('account')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></svg>
+          <span>Account</span>
+        </button>
+        <button class="nav-slide-pill" id="tabSpeedBtn" onclick="switchMainTab('speedtest')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.9 19a9 9 0 1 1 14.2 0"/><path d="M12 14l4-5"/><circle cx="12" cy="14" r="1"/><path d="M7 19h10"/></svg>
+          <span>Speed Test</span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="modal-overlay" id="renewModal">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <div class="modal-title" id="sheetTitle">Select Renewal Package</div>
+          <button class="modal-close-btn" id="closeModalBtn">&times;</button>
+        </div>
+
+        <div id="step1Wrap" style="display: flex; flex-direction: column; gap: 14px;">
+          <div class="plan-grid">
+            <div class="plan-btn" data-amount="50 GB">50 GB</div>
+            <div class="plan-btn" data-amount="200 GB">200 GB</div>
+            <div class="plan-btn" data-amount="Unlimited">Unlimited</div>
+            <div class="plan-btn" data-amount="Custom">Custom</div>
+          </div>
+
+          <div id="customAmountWrap" style="display: none;" class="input-field-wrap">
+            <label class="field-label">Custom GB Amount</label>
+            <input type="text" id="customAmountInput" class="field-input" placeholder="e.g. 100 GB or 300 GB">
+          </div>
+
+          <button class="btn-login" id="proceedToStep2Btn" style="margin-top: 6px;">
+            <span>Next: Package Details</span>
+          </button>
+        </div>
+
+        <div id="step2Wrap" style="display: none; flex-direction: column; gap: 14px;">
+          <div class="input-field-wrap">
+            <label class="field-label">SIM Provider</label>
+            <div class="sim-grid">
+              <div class="sim-btn selected" data-sim="DIALOG">DIALOG</div>
+              <div class="sim-btn" data-sim="MOBITEL">MOBITEL</div>
+              <div class="sim-btn" data-sim="AIRTEL">AIRTEL</div>
+              <div class="sim-btn" data-sim="HUTCH">HUTCH</div>
+            </div>
+          </div>
+
+          <div class="input-field-wrap">
+            <label class="field-label">Current Package Name</label>
+            <input type="text" id="pkgNameInput" class="field-input" list="pkgSuggestions" placeholder="e.g. YouTube Unlimited">
+            <datalist id="pkgSuggestions">
+              <option value="YouTube Unlimited">
+              <option value="TikTok 30 Days">
+              <option value="Social Media Pack">
+              <option value="Work and Learn 30D">
+              <option value="Zoom Unlimited">
+            </datalist>
+          </div>
+
+          <div class="input-field-wrap">
+            <label class="field-label">Current Package Price (Numbers Only)</label>
+            <input type="number" id="pkgPriceInput" class="field-input" inputmode="numeric" placeholder="e.g. 450">
+          </div>
+
+          <button class="btn-send-whatsapp" id="sendWhatsAppBtn">
+            <span>Send Request on WhatsApp</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="updateModal">
+      <div class="modal-sheet">
+        <div class="update-badge">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -2px; margin-right: 5px; display: inline-block;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+          <span>New Update Available</span>
+        </div>
+        <div class="update-title" id="updateVersionTitle"><span class="nxvpn-wordmark"><span class="nxvpn-wordmark-light">Nx</span><span class="nxvpn-wordmark-accent">VPN</span></span> v1.0.1</div>
+        <div class="update-changelog-card" id="updateChangelog">
+          A new version of NxVPN is ready to install with performance improvements and bug fixes.
+        </div>
+        <div class="update-progress-wrap" id="updateProgressWrap">
+          <div class="update-progress-track">
+            <div class="update-progress-fill" id="updateProgressFill"></div>
+          </div>
+          <div class="update-progress-label">
+            <span>Downloading update...</span>
+            <span id="updateProgressTxt">0%</span>
+          </div>
+        </div>
+        <div class="update-btn-row" id="updateBtnRow">
+          <button class="btn-update-cancel" id="btnUpdateLater">Later</button>
+          <button class="btn-update-action" id="btnUpdateNow">Install Update</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Netmod-Style Full VLESS Configuration Editor Modal -->
+    <div class="modal-overlay" id="configEditorModal" style="display: none;">
+      <div class="modal-sheet editor-sheet">
+        <div class="modal-header">
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--neon-cyan)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+            <div class="modal-title">Config Editor</div>
+          </div>
+          <div style="display: flex; gap: 8px; align-items: center;">
+            <button class="btn-editor-save" id="btnSaveConfigTop" onclick="saveEditedConfig()">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -2px; margin-right: 4px;"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              <span>Save</span>
+            </button>
+            <button class="modal-close-btn" onclick="closeConfigEditor()">&times;</button>
+          </div>
+        </div>
+
+        <div class="editor-scroll-body">
+          <!-- Remark / Profile Name -->
+          <div class="form-group">
+            <label class="editor-label">Remark (Profile Name)</label>
+            <input type="text" id="editRemark" class="editor-input" placeholder="e.g. Nishu Store VIP">
+          </div>
+
+          <!-- Server Address & Port -->
+          <div class="form-row">
+            <div class="form-group" style="flex: 2;">
+              <label class="editor-label">Address (Server IP / Host)</label>
+              <input type="text" id="editAddress" class="editor-input" placeholder="e.g. nishustore.vpnxhub.com">
+            </div>
+            <div class="form-group" style="flex: 1;">
+              <label class="editor-label">Port</label>
+              <input type="number" id="editPort" class="editor-input" placeholder="443" min="1" max="65535">
+            </div>
+          </div>
+
+          <!-- User ID (UUID) -->
+          <div class="form-group">
+            <label class="editor-label">User ID (UUID)</label>
+            <input type="text" id="editUserId" class="editor-input" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx">
+          </div>
+
+          <!-- Encryption & Flow -->
+          <div class="form-row">
+            <div class="form-group" style="flex: 1;">
+              <label class="editor-label">Encryption Method</label>
+              <input type="text" id="editEncryption" class="editor-input" placeholder="none" value="none">
+            </div>
+            <div class="form-group" style="flex: 1;">
+              <label class="editor-label">Flow</label>
+              <select id="editFlow" class="editor-select">
+                <option value="none" selected>none</option>
+                <option value="xtls-rprx-vision">xtls-rprx-vision</option>
+                <option value="xtls-rprx-vision-udp443">xtls-rprx-vision-udp443</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="editor-section-divider">
+            <span>Transport / Stream Settings</span>
+          </div>
+
+          <!-- Transfer Protocol & Header Type -->
+          <div class="form-row">
+            <div class="form-group" style="flex: 1;">
+              <label class="editor-label">Transfer Protocol</label>
+              <select id="editNetwork" class="editor-select">
+                <option value="ws" selected>ws</option>
+                <option value="tcp">tcp</option>
+                <option value="kcp">kcp</option>
+                <option value="grpc">grpc</option>
+                <option value="httpupgrade">httpupgrade</option>
+                <option value="xhttp">xhttp</option>
+              </select>
+            </div>
+            <div class="form-group" style="flex: 1;">
+              <label class="editor-label">Header Type</label>
+              <input type="text" id="editHeaderType" class="editor-input" placeholder="none" value="none">
+            </div>
+          </div>
+
+          <!-- Bug Host / Host Header -->
+          <div class="form-group">
+            <label class="editor-label">Host Header (Bug Host / CDN Host)</label>
+            <input type="text" id="editHost" class="editor-input" placeholder="e.g. www.youtube.com or aka.ms">
+          </div>
+
+          <!-- Path -->
+          <div class="form-group">
+            <label class="editor-label">Path (WebSocket Path)</label>
+            <input type="text" id="editPath" class="editor-input" placeholder="/" value="/">
+          </div>
+
+          <div class="editor-section-divider">
+            <span>TLS / Security Settings</span>
+          </div>
+
+          <!-- TLS / Security Mode -->
+          <div class="form-group">
+            <label class="editor-label">TLS Type / Security</label>
+            <select id="editSecurity" class="editor-select">
+              <option value="tls" selected>tls</option>
+              <option value="none">none</option>
+              <option value="reality">reality</option>
+            </select>
+          </div>
+
+          <!-- SNI (Bug Host SNI) -->
+          <div class="form-group">
+            <label class="editor-label">SNI (Server Name Indication / Bug SNI)</label>
+            <input type="text" id="editSni" class="editor-input" placeholder="e.g. www.youtube.com or support.zoom.us">
+          </div>
+
+          <!-- Fingerprint & ALPN -->
+          <div class="form-row">
+            <div class="form-group" style="flex: 1;">
+              <label class="editor-label">Fingerprint</label>
+              <select id="editFp" class="editor-select">
+                <option value="none">none</option>
+                <option value="chrome" selected>chrome</option>
+                <option value="firefox">firefox</option>
+                <option value="safari">safari</option>
+                <option value="ios">ios</option>
+                <option value="android">android</option>
+                <option value="edge">edge</option>
+                <option value="360">360</option>
+                <option value="qq">qq</option>
+                <option value="random">random</option>
+              </select>
+            </div>
+            <div class="form-group" style="flex: 1;">
+              <label class="editor-label">ALPN</label>
+              <select id="editAlpn" class="editor-select">
+                <option value="none">none</option>
+                <option value="http/1.1">http/1.1</option>
+                <option value="h2">h2</option>
+                <option value="h3">h3</option>
+                <option value="h2,http/1.1" selected>h2, http/1.1</option>
+                <option value="h3,h2">h3, h2</option>
+                <option value="h3,h2,http/1.1">h3, h2, http/1.1</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="editor-section-divider">
+            <span>Raw Link (Two-Way Synced)</span>
+          </div>
+
+          <!-- Raw VLESS URI Text Area -->
+          <div class="form-group">
+            <label class="editor-label">Full VLESS Link</label>
+            <textarea id="editRawUri" class="editor-textarea" rows="3" placeholder="vless://..."></textarea>
+          </div>
+
+          <button class="btn-editor-submit" onclick="saveEditedConfig()">
+            <span>Save &amp; Apply Configuration</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add Config Choice Modal -->
+    <div class="modal-overlay" id="addConfigChoiceModal" style="display: none;">
+      <div class="modal-sheet" style="max-width: 360px;">
+        <div class="modal-header">
+          <div class="modal-title">Add VPN Configuration</div>
+          <button class="modal-close-btn" onclick="closeAddConfigModal()">&times;</button>
+        </div>
+        <div class="add-config-sheet">
+          <button class="choice-option-btn" onclick="addFromClipboardChoice()">
+            <div class="choice-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg>
+            </div>
+            <div>
+              <div style="font-size: 0.88rem; font-weight: 800; color: #fff;">Import from Clipboard</div>
+              <div style="font-size: 0.72rem; color: var(--text-dim); font-weight: 400;">Plain VLESS link or Locked nishu:// link</div>
+            </div>
+          </button>
+
+          <button class="choice-option-btn" onclick="addFromFileChoice()">
+            <div class="choice-icon" style="background: rgba(16, 185, 129, 0.15); color: #34d399;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline></svg>
+            </div>
+            <div>
+              <div style="font-size: 0.88rem; font-weight: 800; color: #fff;">Import .nishu File</div>
+              <div style="font-size: 0.72rem; color: var(--text-dim); font-weight: 400;">Choose downloaded file from storage</div>
+            </div>
+          </button>
+
+          <button class="choice-option-btn" onclick="addFromScratchChoice()">
+            <div class="choice-icon" style="background: rgba(168, 85, 247, 0.15); color: var(--neon-purple);">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+            </div>
+            <div>
+              <div style="font-size: 0.88rem; font-weight: 800; color: #fff;">Create Manually</div>
+              <div style="font-size: 0.72rem; color: var(--text-dim); font-weight: 400;">Build config in Netmod editor</div>
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hidden HTML File input for fallback file picking -->
+    <input type="file" id="nishuFileInput" accept=".nishu,application/json,text/plain" style="display: none;" onchange="handleHtmlFileSelect(event)">
+
+    <!-- Share Config Modal -->
+    <div class="modal-overlay" id="shareConfigModal" style="display: none;">
+      <div class="modal-sheet" style="max-width: 380px;">
+        <div class="modal-header">
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--neon-cyan)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+            <div class="modal-title" id="shareModalTitle">Share Config</div>
+          </div>
+          <button class="modal-close-btn" onclick="closeShareModal()">&times;</button>
+        </div>
+
+        <div class="share-tabs" id="shareTabsContainer">
+          <button class="share-tab-btn active" id="tabShareUnlock" onclick="switchShareTab('unlock')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -2px; margin-right: 5px;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 9.9-1"></path></svg>Unlock (Plain)
+          </button>
+          <button class="share-tab-btn" id="tabShareLock" onclick="switchShareTab('lock')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -2px; margin-right: 5px;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>Lock (.nishu / Link)
+          </button>
+        </div>
+
+        <!-- Panel 1: Unlock Share -->
+        <div id="panelShareUnlock">
+          <p style="font-size: 0.75rem; color: var(--text-dim); margin-bottom: 8px;">
+            Anyone can view, use, and freely edit this configuration.
+          </p>
+          <div class="share-preview-box" id="shareUnlockPreview">vless://...</div>
+          <button class="btn-editor-submit" onclick="copyPlainShareLink()" style="margin-top: 12px;">
+            <span>Copy VLESS Link</span>
+          </button>
+        </div>
+
+        <!-- Panel 2: Lock Share -->
+        <div id="panelShareLock" style="display: none; padding-top: 4px;">
+
+          <div class="form-group" style="margin-bottom: 8px;">
+            <label class="editor-label">Note / Message (Author Note)</label>
+            <input type="text" id="shareLockNote" class="editor-input" placeholder="e.g. Nishu Store VIP - Valid 30 Days">
+          </div>
+
+          <div class="form-group" style="margin-bottom: 8px;">
+            <label class="editor-label">Expiry Date</label>
+            <select id="shareLockExpiry" class="editor-select">
+              <option value="0" selected>Never (No Expiry)</option>
+              <option value="1">1 Day</option>
+              <option value="3">3 Days</option>
+              <option value="7">7 Days (1 Week)</option>
+              <option value="14">14 Days (2 Weeks)</option>
+              <option value="30">30 Days (1 Month)</option>
+              <option value="60">60 Days (2 Months)</option>
+            </select>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 12px;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <label class="editor-label">Password Protection</label>
+              <label style="font-size: 0.72rem; color: var(--text-dim); cursor: pointer; display: flex; align-items: center; gap: 4px;">
+                <input type="checkbox" id="shareLockPassToggle" onchange="toggleSharePasswordInput()">
+                <span>Enable Password</span>
+              </label>
+            </div>
+            <input type="password" id="shareLockPassword" class="editor-input" placeholder="Enter custom password" style="display: none; margin-top: 5px;">
+          </div>
+
+          <div style="display: flex; gap: 8px;">
+            <button class="btn-editor-submit" onclick="copyLockedShareLink()" style="flex: 1; margin-top: 0; background: linear-gradient(135deg, var(--neon-cyan), #6366f1);">
+              <span>Copy Link</span>
+            </button>
+            <button class="btn-editor-submit" onclick="exportLockedShareFile()" style="flex: 1; margin-top: 0; background: linear-gradient(135deg, #10b981, #059669);">
+              <span>Share File (.nishu)</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Password Prompt Modal -->
+    <div class="modal-overlay" id="passwordPromptModal" style="display: none;">
+      <div class="modal-sheet" style="max-width: 360px;">
+        <div class="modal-header">
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+            <div class="modal-title">Encrypted Config</div>
+          </div>
+          <button class="modal-close-btn" onclick="closePasswordModal()">&times;</button>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 10px; padding-top: 6px;">
+          <div style="font-size: 0.88rem; font-weight: 800; color: #fff;" id="pwdPromptRemark">Nishu VIP Config</div>
+          <div style="font-size: 0.75rem; color: var(--neon-cyan); background: rgba(6, 182, 212, 0.1); padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(6, 182, 212, 0.2);" id="pwdPromptNote">Note: Protected by creator</div>
+          <div class="form-group">
+            <label class="editor-label">Enter Password</label>
+            <input type="password" id="pwdPromptInput" class="editor-input" placeholder="Type password here...">
+          </div>
+          <button class="btn-editor-submit" onclick="submitPasswordUnlock()">
+            <span>Unlock &amp; Import Profile</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      Copyright &copy; 2026 Nishu Store. All Rights Reserved. Dev & Design: Thushani Nimesha
+    </footer>
+  </div>
+
+  <script>
+    let activeSubId = '';
+    let selectedAmount = '50 GB';
+    let selectedSim = 'DIALOG';
+    const WHATSAPP_NUM = '94750728745';
+
+    const INTRO_DURATION_MS = 8000;
+    const INTRO_FADE_MS = 600;
+
+    function hideSplashScreen() {
+      const splash = document.getElementById('splashView');
+      if (splash && !splash.classList.contains('splash-exit')) {
+        splash.classList.add('splash-exit');
+        setTimeout(() => { splash.style.display = 'none'; }, 600);
+      }
+    }
+
+    function getSavedProfiles() {
+      try {
+        return JSON.parse(localStorage.getItem('nishu_profiles')) || {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveProfile(subId, clientName) {
+      const profiles = getSavedProfiles();
+      profiles[subId] = clientName || subId;
+      localStorage.setItem('nishu_profiles', JSON.stringify(profiles));
+      localStorage.setItem('nishu_active_sub', subId);
+    }
+
+    function prepareIntroCredits() {
+      document.querySelectorAll('[data-intro-write]').forEach((line) => {
+        const text = line.getAttribute('data-intro-write') || '';
+        line.textContent = '';
+        Array.from(text).forEach((character, index) => {
+          const letter = document.createElement('span');
+          letter.className = character === ' ' ? 'intro-written-char intro-written-space' : 'intro-written-char';
+          letter.style.setProperty('--char-index', index);
+          letter.textContent = character === ' ' ? '\u00a0' : character;
+          line.appendChild(letter);
+        });
+      });
+    }
+
+    function initApp() {
+      prepareIntroCredits();
+      setTimeout(() => {
+        setTimeout(hideSplashScreen, INTRO_DURATION_MS - INTRO_FADE_MS);
+        const active = localStorage.getItem('nishu_active_sub');
+        if (active) {
+          activeSubId = active;
+          const promptEl = document.getElementById('accountLoginPrompt');
+          const loggedInEl = document.getElementById('accountLoggedIn');
+          if (promptEl) promptEl.style.display = 'none';
+          if (loggedInEl) loggedInEl.style.display = 'flex';
+          renderProfileChips();
+          fetchServerData(activeSubId);
+          startQuotaPolling();
+          testPing();
+        } else {
+          const promptEl = document.getElementById('accountLoginPrompt');
+          const loggedInEl = document.getElementById('accountLoggedIn');
+          if (promptEl) promptEl.style.display = 'flex';
+          if (loggedInEl) loggedInEl.style.display = 'none';
+        }
+        switchMainTab('vpn');
+        loadSavedVpnConfig();
+        if (window.AndroidBridge && window.AndroidBridge.isVpnRunning && window.AndroidBridge.isVpnRunning()) {
+          window.onVpnStateChanged('CONNECTED', '');
+        }
+      }, 0);
+    }
+
+    function normalizeSubId(input) {
+      const value = String(input || '').trim();
+      try {
+        const parsed = new URL(value);
+        const segments = parsed.pathname.split('/').filter(Boolean);
+        if (segments.length) return decodeURIComponent(segments[segments.length - 1]);
+      } catch (_) {}
+      if (value.includes('/')) {
+        const segments = value.split(/[/?#]/).filter(Boolean);
+        if (segments.length) return decodeURIComponent(segments[segments.length - 1]);
+      }
+      return value.split(/[?#]/)[0];
+    }
+
+    document.getElementById('initialLoginBtn').addEventListener('click', () => {
+      let val = document.getElementById('initialSubInput').value.trim();
+      if (!val) return;
+      val = normalizeSubId(val);
+      if (!val) return;
+      activeSubId = val;
+      saveProfile(activeSubId, 'Client');
+      const promptEl = document.getElementById('accountLoginPrompt');
+      const loggedInEl = document.getElementById('accountLoggedIn');
+      if (promptEl) promptEl.style.display = 'none';
+      if (loggedInEl) loggedInEl.style.display = 'flex';
+      renderProfileChips();
+      fetchServerData(activeSubId);
+      startQuotaPolling();
+      testPing();
+      showToast('Account Connected');
+    });
+
+    function showDashboard() {
+      const promptEl = document.getElementById('accountLoginPrompt');
+      const loggedInEl = document.getElementById('accountLoggedIn');
+      if (promptEl) promptEl.style.display = 'none';
+      if (loggedInEl) loggedInEl.style.display = 'flex';
+      renderProfileChips();
+      fetchServerData(activeSubId);
+      startQuotaPolling();
+      testPing();
+      loadSavedVpnConfig();
+      if (window.AndroidBridge && window.AndroidBridge.isVpnRunning && window.AndroidBridge.isVpnRunning()) {
+        window.onVpnStateChanged('CONNECTED', '');
+      }
+    }
+
+    function renderProfileChips() {
+      const chipsBar = document.getElementById('profileChips');
+      chipsBar.innerHTML = '';
+      const profiles = getSavedProfiles();
+      for (let sId in profiles) {
+        const chip = document.createElement('div');
+        chip.className = 'profile-chip' + (sId === activeSubId ? ' active' : '');
+        chip.textContent = profiles[sId];
+        chip.onclick = () => {
+          activeSubId = sId;
+          localStorage.setItem('nishu_active_sub', sId);
+          renderProfileChips();
+          fetchServerData(activeSubId);
+          startQuotaPolling();
+        };
+        chipsBar.appendChild(chip);
+      }
+    }
+
+    document.getElementById('switchProfileBtn').addEventListener('click', () => {
+      const newId = prompt('Enter a new Subscription ID to add profile:');
+      if (newId && newId.trim()) {
+        const clean = normalizeSubId(newId);
+        if (!clean) return;
+        activeSubId = clean;
+        saveProfile(clean, clean);
+        renderProfileChips();
+        fetchServerData(clean);
+        startQuotaPolling();
+      }
+    });
+
+    function fetchServerData(subId) {
+      if (window.AndroidBridge && window.AndroidBridge.fetchInfo) {
+        window.AndroidBridge.fetchInfo(subId);
+      }
+    }
+
+    function fetchServerDataSilent(subId) {
+      if (!subId) return;
+      if (window.AndroidBridge && window.AndroidBridge.fetchInfoSilent) {
+        window.AndroidBridge.fetchInfoSilent(subId);
+      }
+    }
+
+    let quotaPollTimer = null;
+    function startQuotaPolling() {
+      if (quotaPollTimer) clearInterval(quotaPollTimer);
+      quotaPollTimer = setInterval(() => {
+        if (activeSubId) {
+          fetchServerDataSilent(activeSubId);
+        }
+      }, 10000); // Live 10-second data quota refresh from VPS
+    }
+
+    function testPing() {
+      const start = Date.now();
+      const img = new Image();
+      img.onload = img.onerror = () => {
+        const latency = Math.max(15, Date.now() - start);
+        document.getElementById('pingMs').textContent = latency + 'ms';
+      };
+      const pingBase = (window.AndroidBridge && typeof window.AndroidBridge.getVpsPingUrl === 'function')
+        ? window.AndroidBridge.getVpsPingUrl()
+        : 'https://nishustore.vpnlanka.store:2099/favicon.ico';
+      img.src = pingBase + (pingBase.includes('?') ? '&' : '?') + Date.now();
+    }
+
+    window.updateData = function(jsonStr) {
+      try {
+        const d = JSON.parse(jsonStr);
+        const clientName = (d.emails && d.emails[0]) ? d.emails[0] : (d.sId || 'Client');
+        document.getElementById('displayClientName').textContent = clientName;
+
+        saveProfile(activeSubId, clientName);
+        renderProfileChips();
+
+        document.getElementById('downVal').textContent = d.download || '0.00 GB';
+        document.getElementById('upVal').textContent = d.upload || '0.00 GB';
+        document.getElementById('totalUsedVal').textContent = d.used || '0.00 GB';
+        document.getElementById('onlineState').textContent = d.isOnline ? 'Online Now' : 'Node Active';
+
+        const circle = document.getElementById('gaugeProgress');
+        const circumference = circle.getTotalLength();
+        circle.style.strokeDasharray = circumference;
+
+        if (d.total && d.total !== '0 B' && d.totalByte > 0) {
+          const usedB = (d.downloadByte || 0) + (d.uploadByte || 0);
+          const percent = Math.min(100, Math.round((usedB / d.totalByte) * 100));
+          const offset = circumference - (percent / 100 * circumference);
+          circle.style.strokeDashoffset = offset;
+          circle.style.opacity = '1';
+          document.getElementById('gaugeRemaining').textContent = d.remained || '0 GB';
+          document.getElementById('gaugeSubLabel').textContent = 'Remaining';
+          document.getElementById('gaugePercent').textContent = `${percent}% Used of ${d.total}`;
+          document.getElementById('quotaDesc').textContent = 'Limit: ' + d.total;
+
+          // Sync with VPN Tab
+          const vpnRem = document.getElementById('vpnQuotaRemaining');
+          const vpnFill = document.getElementById('vpnQuotaFill');
+          const vpnNote = document.getElementById('vpnQuotaNote');
+          if (vpnRem) vpnRem.textContent = d.remained || '0 GB';
+          if (vpnFill) vpnFill.style.width = `${Math.max(0, 100 - percent)}%`;
+          if (vpnNote) vpnNote.textContent = `${percent}% used (${d.used || '0 GB'} / ${d.total})`;
+        } else {
+          circle.style.strokeDashoffset = circumference;
+          circle.style.opacity = '0';
+          document.getElementById('gaugeRemaining').textContent = '∞';
+          document.getElementById('gaugeSubLabel').textContent = 'Unlimited';
+          document.getElementById('gaugePercent').textContent = 'No Bandwidth Cap';
+          document.getElementById('quotaDesc').textContent = 'Unlimited Quota';
+
+          // Sync with VPN Tab
+          const vpnRem = document.getElementById('vpnQuotaRemaining');
+          const vpnFill = document.getElementById('vpnQuotaFill');
+          const vpnNote = document.getElementById('vpnQuotaNote');
+          if (vpnRem) vpnRem.textContent = '∞';
+          if (vpnFill) vpnFill.style.width = '100%';
+          if (vpnNote) vpnNote.textContent = 'Unlimited Quota Subscription';
+        }
+
+        if (d.expire && d.expire > 0) {
+          const exp = new Date(d.expire * 1000);
+          document.getElementById('expiryDateVal').textContent = exp.toLocaleDateString();
+          const diffDays = Math.ceil((exp - new Date()) / (1000 * 60 * 60 * 24));
+          document.getElementById('daysLeftVal').textContent = diffDays > 0 ? diffDays : '0';
+        } else {
+          document.getElementById('expiryDateVal').textContent = 'No Expiry';
+          document.getElementById('daysLeftVal').textContent = '∞';
+        }
+      } catch (err) {}
+    };
+
+    window.showError = function(msg) {
+      alert(msg);
+    };
+
+    const renewModal = document.getElementById('renewModal');
+    const step1Wrap = document.getElementById('step1Wrap');
+    const step2Wrap = document.getElementById('step2Wrap');
+    const sheetTitle = document.getElementById('sheetTitle');
+
+    document.getElementById('openRenewBtn').addEventListener('click', () => {
+      renewModal.style.display = 'flex';
+      step1Wrap.style.display = 'flex';
+      step2Wrap.style.display = 'none';
+      sheetTitle.textContent = 'Select Renewal Package';
+    });
+
+    document.getElementById('closeModalBtn').addEventListener('click', () => {
+      renewModal.style.display = 'none';
+    });
+
+    document.querySelectorAll('.plan-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.plan-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        selectedAmount = btn.dataset.amount;
+        if (selectedAmount === 'Custom') {
+          document.getElementById('customAmountWrap').style.display = 'flex';
+        } else {
+          document.getElementById('customAmountWrap').style.display = 'none';
+        }
+      });
+    });
+    document.querySelector('.plan-btn[data-amount="50 GB"]').classList.add('selected');
+
+    document.getElementById('proceedToStep2Btn').addEventListener('click', () => {
+      if (selectedAmount === 'Custom') {
+        const customVal = document.getElementById('customAmountInput').value.trim();
+        if (!customVal) {
+          alert('Please enter your custom GB amount');
+          return;
+        }
+        selectedAmount = customVal;
+      }
+      step1Wrap.style.display = 'none';
+      step2Wrap.style.display = 'flex';
+      sheetTitle.textContent = 'SIM & Package Details';
+    });
+
+    document.querySelectorAll('.sim-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.sim-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        selectedSim = btn.dataset.sim;
+      });
+    });
+
+    document.getElementById('sendWhatsAppBtn').addEventListener('click', () => {
+      const pkgName = document.getElementById('pkgNameInput').value.trim() || 'Not Specified';
+      const pkgPrice = document.getElementById('pkgPriceInput').value.trim() || '0';
+
+      const messageText = `hello Thushani i want a VPN file <${selectedAmount}> <${selectedSim}> <${pkgName}> <${pkgPrice}>`;
+      const waUrl = `https://wa.me/${WHATSAPP_NUM}?text=${encodeURIComponent(messageText)}`;
+
+      window.location.href = waUrl;
+    });
+
+    let currentUpdateUrl = '';
+
+    window.showUpdateModal = function(jsonStr) {
+      try {
+        const data = typeof jsonStr === 'string' ? JSON.parse(jsonStr) : jsonStr;
+        currentUpdateUrl = data.downloadUrl;
+        const updateTitle = document.getElementById('updateVersionTitle');
+        updateTitle.textContent = '';
+        const updateBrand = document.createElement('span');
+        updateBrand.className = 'nxvpn-wordmark';
+        const updateLight = document.createElement('span');
+        updateLight.className = 'nxvpn-wordmark-light';
+        updateLight.textContent = 'Nx';
+        const updateAccent = document.createElement('span');
+        updateAccent.className = 'nxvpn-wordmark-accent';
+        updateAccent.textContent = 'VPN';
+        updateBrand.append(updateLight, updateAccent);
+        updateTitle.append(updateBrand, document.createTextNode(` v${data.versionName || data.versionCode}`));
+        if (data.changelog) {
+          document.getElementById('updateChangelog').textContent = data.changelog;
+        }
+        document.getElementById('updateProgressWrap').style.display = 'none';
+        document.getElementById('updateBtnRow').style.display = 'flex';
+        document.getElementById('btnUpdateLater').style.display = 'block';
+        document.getElementById('btnUpdateNow').disabled = false;
+        document.getElementById('btnUpdateNow').textContent = 'Install Update';
+        document.getElementById('updateModal').style.display = 'flex';
+      } catch (e) {
+        console.error('Error showing update modal:', e);
+      }
+    };
+
+    window.updateDownloadProgress = function(pct) {
+      document.getElementById('updateProgressWrap').style.display = 'flex';
+      document.getElementById('updateProgressFill').style.width = pct + '%';
+      document.getElementById('updateProgressTxt').textContent = pct + '%';
+      if (pct >= 100) {
+        document.getElementById('updateProgressTxt').textContent = 'Opening Installer...';
+        setTimeout(() => {
+          document.getElementById('updateModal').style.display = 'none';
+        }, 1500);
+      }
+    };
+
+    window.onUpdateDownloadError = function(errMsg) {
+      alert(errMsg);
+      document.getElementById('updateProgressWrap').style.display = 'none';
+      document.getElementById('btnUpdateLater').style.display = 'block';
+      document.getElementById('btnUpdateNow').disabled = false;
+      document.getElementById('btnUpdateNow').textContent = 'Retry Update';
+    };
+
+    document.getElementById('btnUpdateLater').addEventListener('click', () => {
+      document.getElementById('updateModal').style.display = 'none';
+    });
+
+    document.getElementById('btnUpdateNow').addEventListener('click', () => {
+      if (currentUpdateUrl && window.AndroidBridge && window.AndroidBridge.startUpdateDownload) {
+        document.getElementById('btnUpdateNow').disabled = true;
+        document.getElementById('btnUpdateNow').textContent = 'Downloading...';
+        document.getElementById('btnUpdateLater').style.display = 'none';
+        document.getElementById('updateProgressWrap').style.display = 'flex';
+        window.AndroidBridge.startUpdateDownload(currentUpdateUrl);
+      } else {
+        alert('Updater is only available inside the Android APK.');
+      }
+    });
+
+    /* ========================================================
+       NISHU VPN CLIENT ENGINE & DUAL-SLIDE NAVIGATION
+       ======================================================== */
+    let currentMainTab = 'vpn';
+    let isVpnConnecting = false;
+    let isVpnConnected = false;
+
+    // Toast Notification Utility
+    let toastTimeout = null;
+    function showToast(msg) {
+      let toast = document.getElementById('toastPopup');
+      if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'toastPopup';
+        toast.className = 'toast-popup';
+        document.body.appendChild(toast);
+      }
+      toast.textContent = msg;
+      toast.classList.add('show');
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3000);
+    }
+
+    // App tab switching keeps the existing screens and adds the in-app speed test.
+    function switchMainTab(tab) {
+      currentMainTab = tab;
+      const track = document.getElementById('sliderTrack');
+      const tabAccountBtn = document.getElementById('tabAccountBtn');
+      const tabVpnBtn = document.getElementById('tabVpnBtn');
+      const tabProfilesBtn = document.getElementById('tabProfilesBtn');
+      const tabSpeedBtn = document.getElementById('tabSpeedBtn');
+
+      if (!track) return;
+      const tabPositions = { vpn: 0, profiles: 1, account: 2, speedtest: 3 };
+      const selectedPosition = tabPositions[tab] == null ? 0 : tabPositions[tab];
+      track.style.transform = 'translateX(-' + (selectedPosition * 25) + '%)';
+      [tabVpnBtn, tabProfilesBtn, tabAccountBtn, tabSpeedBtn].forEach((button, index) => {
+        if (button) button.classList.toggle('active', index === selectedPosition);
+      });
+    }
+
+    function openProfilesSection() {
+      switchMainTab('profiles');
+    }
+
+    let speedTestRunning = false;
+    let speedTestController = null;
+    let speedTestUploadRequests = [];
+    const speedTestHosts = [
+      'https://speed.cloudflare.com',
+      'https://t0.speed.cloudflare.com',
+      'https://t1.speed.cloudflare.com',
+      'https://t2.speed.cloudflare.com',
+      'https://t3.speed.cloudflare.com'
+    ];
+    const SPEED_TEST_DOWNLOAD_LIMIT = 64 * 1024 * 1024;
+    const SPEED_TEST_UPLOAD_LIMIT = 32 * 1024 * 1024;
+    const SPEED_TEST_PHASE_MS = 15000;
+    const SPEED_TEST_UPLOAD_PHASE_MS = 15000;
+
+    function speedTestMbps(bytes, elapsedMs) {
+      if (!elapsedMs) return 0;
+      return (bytes * 8) / (elapsedMs / 1000) / 1000000;
+    }
+
+    function updateSpeedTestGauge(mbps) {
+      const arc = document.getElementById('speedTestArc');
+      if (!arc) return;
+      const progress = Math.min(0.96, Math.log10(Math.max(0, mbps) + 1) / Math.log10(501));
+      arc.style.strokeDashoffset = String(1 - progress);
+    }
+
+    function setSpeedTestPhase(label, value, mbps) {
+      const phaseEl = document.getElementById('speedTestPhase');
+      const valueEl = document.getElementById('speedTestValue');
+      if (phaseEl) phaseEl.textContent = label;
+      if (valueEl) valueEl.textContent = Number.isFinite(value) ? value.toFixed(1) : '—';
+      if (typeof mbps === 'number') updateSpeedTestGauge(mbps);
+    }
+
+    function speedTestUrl(host, path) {
+      const separator = path.indexOf('?') >= 0 ? '&' : '?';
+      return host + path + separator + 'nocache=' + Date.now() + Math.random().toString(16).slice(2);
+    }
+
+    async function findSpeedTestServer(signal) {
+      let lastError = null;
+      for (const host of speedTestHosts) {
+        if (signal.aborted) throw new Error('Test stopped');
+        try {
+          const start = performance.now();
+          const response = await fetch(speedTestUrl(host, '/__down?bytes=0'), {
+            method: 'GET', cache: 'no-store', credentials: 'omit', signal
+          });
+          if (!response.ok) throw new Error('HTTP ' + response.status);
+          if (response.body) await response.body.cancel();
+          else await response.arrayBuffer();
+          return { host, ping: performance.now() - start };
+        } catch (error) {
+          if (signal.aborted) throw new Error('Test stopped');
+          lastError = error;
+        }
+      }
+      throw lastError || new Error('No public test server is available');
+    }
+
+    async function measureSpeedTestPing(host, signal) {
+      const samples = [];
+      for (let i = 0; i < 5; i++) {
+        if (signal.aborted) throw new Error('Test stopped');
+        const start = performance.now();
+        const response = await fetch(speedTestUrl(host, '/__down?bytes=0'), {
+          method: 'GET', cache: 'no-store', credentials: 'omit', signal
+        });
+        if (!response.ok) throw new Error('Ping request failed');
+        if (response.body) await response.body.cancel();
+        else await response.arrayBuffer();
+        samples.push(performance.now() - start);
+        const pingEl = document.getElementById('speedTestPing');
+        if (pingEl) pingEl.textContent = String(Math.round(samples[samples.length - 1]));
+      }
+      samples.sort((a, b) => a - b);
+      return Math.round(samples[Math.floor(samples.length / 2)]);
+    }
+
+    async function measureSpeedTestDownload(host, rootSignal) {
+      const controller = new AbortController();
+      const abortFromRoot = () => controller.abort();
+      rootSignal.addEventListener('abort', abortFromRoot, { once: true });
+      const startTime = performance.now();
+      const deadline = startTime + SPEED_TEST_PHASE_MS;
+      let bytes = 0;
+      const stopAtLimit = setTimeout(() => controller.abort(), SPEED_TEST_PHASE_MS + 300);
+      const meter = setInterval(() => {
+        const elapsed = performance.now() - startTime;
+        const speed = speedTestMbps(bytes, elapsed);
+        const metric = document.getElementById('speedTestDownload');
+        if (metric) metric.textContent = speed.toFixed(1);
+        setSpeedTestPhase('Downloading', speed, speed);
+      }, 180);
+
+      const worker = async (workerIndex) => {
+        let hostIndex = workerIndex;
+        while (!controller.signal.aborted && performance.now() < deadline && bytes < SPEED_TEST_DOWNLOAD_LIMIT) {
+          const requestHost = speedTestHosts[hostIndex % speedTestHosts.length];
+          try {
+            const response = await fetch(speedTestUrl(requestHost, '/__down?bytes=8388608'), {
+              method: 'GET', cache: 'no-store', credentials: 'omit', signal: controller.signal
+            });
+            if (!response.ok) throw new Error('Download request failed');
+            if (response.body && response.body.getReader) {
+              const reader = response.body.getReader();
+              while (!controller.signal.aborted && performance.now() < deadline && bytes < SPEED_TEST_DOWNLOAD_LIMIT) {
+                const result = await reader.read();
+                if (result.done) break;
+                bytes += result.value.byteLength;
+              }
+              if (!controller.signal.aborted && (performance.now() >= deadline || bytes >= SPEED_TEST_DOWNLOAD_LIMIT)) {
+                try { await reader.cancel(); } catch (_) {}
+              }
+            } else {
+              const data = await response.arrayBuffer();
+              bytes += data.byteLength;
+            }
+          } catch (error) {
+            if (controller.signal.aborted) break;
+            hostIndex++;
+            if (hostIndex >= workerIndex + speedTestHosts.length) {
+              controller.abort();
+              throw error;
+            }
+          }
+        }
+      };
+
+      try {
+        await Promise.all([worker(0), worker(1), worker(2)]);
+      } finally {
+        clearTimeout(stopAtLimit);
+        clearInterval(meter);
+        rootSignal.removeEventListener('abort', abortFromRoot);
+      }
+      if (rootSignal.aborted) throw new Error('Test stopped');
+      return { bytes, elapsedMs: performance.now() - startTime };
+    }
+
+    function makeSpeedTestPayload(size) {
+      const data = new Uint8Array(size);
+      if (window.crypto && window.crypto.getRandomValues) {
+        for (let offset = 0; offset < size; offset += 65536) {
+          window.crypto.getRandomValues(data.subarray(offset, Math.min(offset + 65536, size)));
+        }
+      } else {
+        for (let i = 0; i < size; i++) data[i] = Math.floor(Math.random() * 256);
+      }
+      return data;
+    }
+
+    function postSpeedTestPayload(host, payload, signal) {
+      return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        speedTestUploadRequests.push(xhr);
+        let settled = false;
+        const finish = (error) => {
+          if (settled) return;
+          settled = true;
+          speedTestUploadRequests = speedTestUploadRequests.filter((item) => item !== xhr);
+          signal.removeEventListener('abort', abortRequest);
+          if (error) reject(error); else resolve(payload.byteLength);
+        };
+        const abortRequest = () => { try { xhr.abort(); } catch (_) {} finish(new Error('Test stopped')); };
+        signal.addEventListener('abort', abortRequest, { once: true });
+        xhr.open('POST', speedTestUrl(host, '/__up'), true);
+        xhr.timeout = 9000;
+        xhr.setRequestHeader('Content-Type', 'application/octet-stream');
+        xhr.onload = () => xhr.status >= 200 && xhr.status < 300 ? finish() : finish(new Error('Upload request failed'));
+        xhr.onerror = () => finish(new Error('Upload connection failed'));
+        xhr.ontimeout = () => finish(new Error('Upload timed out'));
+        xhr.onabort = () => finish(new Error('Test stopped'));
+        try { xhr.send(payload); } catch (error) { finish(error); }
+      });
+    }
+
+    async function measureSpeedTestUpload(host, rootSignal) {
+      const controller = new AbortController();
+      const abortFromRoot = () => controller.abort();
+      rootSignal.addEventListener('abort', abortFromRoot, { once: true });
+      const startTime = performance.now();
+      const deadline = startTime + SPEED_TEST_UPLOAD_PHASE_MS;
+      const payload = makeSpeedTestPayload(128 * 1024);
+      let bytes = 0;
+      const stopAtLimit = setTimeout(() => controller.abort(), SPEED_TEST_UPLOAD_PHASE_MS + 300);
+      const meter = setInterval(() => {
+        const speed = speedTestMbps(bytes, performance.now() - startTime);
+        const metric = document.getElementById('speedTestUpload');
+        if (metric) metric.textContent = speed.toFixed(1);
+        setSpeedTestPhase('Uploading', speed, speed);
+      }, 180);
+
+      const worker = async (workerIndex) => {
+        let hostIndex = workerIndex;
+        while (!controller.signal.aborted && performance.now() < deadline && bytes < SPEED_TEST_UPLOAD_LIMIT) {
+          try {
+            const acknowledgedBytes = await postSpeedTestPayload(speedTestHosts[hostIndex % speedTestHosts.length], payload, controller.signal);
+            bytes += acknowledgedBytes;
+          } catch (error) {
+            if (controller.signal.aborted) break;
+            hostIndex++;
+            if (hostIndex >= workerIndex + speedTestHosts.length) {
+              controller.abort();
+              throw error;
+            }
+          }
+        }
+      };
+
+      try {
+        await Promise.all([worker(0), worker(1), worker(2), worker(3)]);
+      } finally {
+        clearTimeout(stopAtLimit);
+        clearInterval(meter);
+        rootSignal.removeEventListener('abort', abortFromRoot);
+      }
+      if (rootSignal.aborted) throw new Error('Test stopped');
+      return { bytes, elapsedMs: performance.now() - startTime };
+    }
+
+    function stopInAppSpeedTest() {
+      if (speedTestController) speedTestController.abort();
+      speedTestUploadRequests.forEach((request) => { try { request.abort(); } catch (_) {} });
+    }
+
+    async function startInAppSpeedTest() {
+      if (speedTestRunning) {
+        stopInAppSpeedTest();
+        return;
+      }
+      speedTestRunning = true;
+      speedTestController = new AbortController();
+      const signal = speedTestController.signal;
+      const button = document.getElementById('speedTestStartBtn');
+      const connection = document.getElementById('speedTestConnection');
+      if (button) { button.textContent = 'STOP TEST'; button.disabled = false; }
+      if (connection) connection.textContent = isVpnConnected ? 'VPN tunnel' : 'Direct internet';
+      document.getElementById('speedTestDownload').textContent = '—';
+      document.getElementById('speedTestUpload').textContent = '—';
+      document.getElementById('speedTestPing').textContent = '—';
+      setSpeedTestPhase('Finding server', 0, 0);
+
+      try {
+        const server = await findSpeedTestServer(signal);
+        document.getElementById('speedTestServer').textContent = 'Cloudflare Edge · Auto';
+        setSpeedTestPhase('Measuring ping', 0, 0);
+        const ping = await measureSpeedTestPing(server.host, signal);
+        document.getElementById('speedTestPing').textContent = String(ping);
+        setSpeedTestPhase('Download', 0, 0);
+        const download = await measureSpeedTestDownload(server.host, signal);
+        const downMbps = speedTestMbps(download.bytes, download.elapsedMs);
+        document.getElementById('speedTestDownload').textContent = downMbps.toFixed(1);
+        setSpeedTestPhase('Upload', 0, 0);
+        const upload = await measureSpeedTestUpload(server.host, signal);
+        const upMbps = speedTestMbps(upload.bytes, upload.elapsedMs);
+        document.getElementById('speedTestUpload').textContent = upMbps.toFixed(1);
+        setSpeedTestPhase('Test complete', downMbps, downMbps);
+        document.getElementById('speedTestLastRun').textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        if (connection) connection.textContent = isVpnConnected ? 'VPN tunnel' : 'Direct internet';
+      } catch (error) {
+        const stopped = signal.aborted;
+        setSpeedTestPhase(stopped ? 'Test stopped' : 'Test unavailable', 0, 0);
+        if (connection) connection.textContent = stopped ? 'Stopped' : 'Server unavailable';
+        if (!stopped) showToast('Speed test could not reach a public test server');
+      } finally {
+        speedTestRunning = false;
+        speedTestController = null;
+        speedTestUploadRequests = [];
+        if (button) { button.textContent = 'RUN AGAIN'; button.disabled = false; }
+      }
+    }
+
+    // Touch Swipe Navigation for the Viewport
+    function setupSwipeGestures() {
+      let touchStartX = 0;
+      let touchStartY = 0;
+      const viewport = document.getElementById('sliderViewport');
+      if (!viewport) return;
+
+      viewport.addEventListener('touchstart', (e) => {
+        if (e.touches && e.touches[0]) {
+          touchStartX = e.touches[0].clientX;
+          touchStartY = e.touches[0].clientY;
+        }
+      }, { passive: true });
+
+      viewport.addEventListener('touchend', (e) => {
+        if (!e.changedTouches || !e.changedTouches[0]) return;
+        const deltaX = e.changedTouches[0].clientX - touchStartX;
+        const deltaY = e.changedTouches[0].clientY - touchStartY;
+        // Horizontal threshold >= 45px and dominant over vertical
+        if (Math.abs(deltaX) > 45 && Math.abs(deltaX) > Math.abs(deltaY) * 1.4) {
+          if (deltaX < 0 && currentMainTab === 'vpn') {
+            switchMainTab('profiles');
+          } else if (deltaX < 0 && currentMainTab === 'profiles') {
+            switchMainTab('account');
+          } else if (deltaX < 0 && currentMainTab === 'account') {
+            switchMainTab('speedtest');
+          } else if (deltaX > 0 && currentMainTab === 'account') {
+            switchMainTab('profiles');
+          } else if (deltaX > 0 && currentMainTab === 'speedtest') {
+            switchMainTab('account');
+          } else if (deltaX > 0 && currentMainTab === 'profiles') {
+            switchMainTab('vpn');
+          }
+        }
+      }, { passive: true });
+    }
+
+    // -------------------------------------------------------------
+    // NETMOD-STYLE CONFIG PARSER & BUILDER
+    // -------------------------------------------------------------
+    function parseVlessUri(rawUri) {
+      if (!rawUri || typeof rawUri !== 'string') return null;
+      const trimmed = rawUri.trim();
+      const match = trimmed.match(/^vless:\/\/([^@]+)@([^:?#]+):?(\d+)?\??([^#]*)#?(.*)$/i);
+      if (!match) return null;
+
+      const uuid = decodeURIComponent(match[1] || '');
+      const address = decodeURIComponent(match[2] || '');
+      const port = match[3] || '443';
+      const queryString = match[4] || '';
+      const rawRemark = match[5] || 'Nishu Store VIP Profile';
+      let remark = 'Nishu Store VIP Profile';
+      try {
+        remark = decodeURIComponent(rawRemark);
+      } catch (e) {
+        remark = rawRemark;
+      }
+
+      const params = {};
+      if (queryString) {
+        queryString.split('&').forEach(part => {
+          if (!part) return;
+          const eqIdx = part.indexOf('=');
+          if (eqIdx !== -1) {
+            const k = part.substring(0, eqIdx).toLowerCase();
+            const v = part.substring(eqIdx + 1);
+            try {
+              params[k] = decodeURIComponent(v);
+            } catch (e) {
+              params[k] = v;
+            }
+          }
+        });
+      }
+
+      return {
+        remark: remark,
+        address: address,
+        port: port,
+        uuid: uuid,
+        encryption: params.encryption || 'none',
+        flow: params.flow || 'none',
+        network: params.type || 'ws',
+        headerType: params.headertype || 'none',
+        host: params.host || '',
+        path: params.path || '/',
+        security: params.security || 'tls',
+        sni: params.sni || '',
+        fp: params.fp ? params.fp.trim().toLowerCase() : 'none',
+        alpn: params.alpn ? params.alpn.trim() : 'none'
+      };
+    }
+
+    function buildVlessUri(f) {
+      if (!f || !f.uuid || !f.address) return '';
+      const parts = [];
+      if (f.alpn && f.alpn !== 'none') parts.push('alpn=' + encodeURIComponent(f.alpn).replace(/%2C/g, ',').replace(/%2F/g, '/'));
+      if (f.encryption) parts.push('encryption=' + encodeURIComponent(f.encryption));
+      if (f.flow && f.flow !== 'none') parts.push('flow=' + encodeURIComponent(f.flow));
+      if (f.fp && f.fp !== 'none') parts.push('fp=' + encodeURIComponent(f.fp));
+      if (f.headerType && f.headerType !== 'none') parts.push('headerType=' + encodeURIComponent(f.headerType));
+      if (f.host) parts.push('host=' + encodeURIComponent(f.host));
+      if (f.path) parts.push('path=' + encodeURIComponent(f.path));
+      if (f.security) parts.push('security=' + encodeURIComponent(f.security));
+      if (f.security !== 'none' && f.sni) parts.push('sni=' + encodeURIComponent(f.sni));
+      if (f.network) parts.push('type=' + encodeURIComponent(f.network));
+
+      const query = parts.length > 0 ? '?' + parts.join('&') : '';
+      const tag = '#' + encodeURIComponent(f.remark || 'Nishu Store VIP Profile');
+      return `vless://${f.uuid}@${f.address}:${f.port || '443'}${query}${tag}`;
+    }
+
+    // -------------------------------------------------------------
+    // MULTI-CONFIG PROFILES & LOCK SYSTEM
+    // -------------------------------------------------------------
+    let currentEditingProfileId = null;
+    let pendingLockPayload = null;
+    let currentShareProfile = null;
+
+    function getAllProfiles() {
+      let profiles = [];
+      try {
+        const stored = localStorage.getItem('nishu_config_profiles');
+        if (stored) {
+          profiles = JSON.parse(stored);
+        }
+      } catch (e) {
+        profiles = [];
+      }
+
+      // Backward compatibility / migration check:
+      const legacyConfig = localStorage.getItem('nishu_saved_vpn_config');
+      if (legacyConfig && (!profiles || profiles.length === 0)) {
+        const legacyName = localStorage.getItem('nishu_vpn_config_name') || 'Nishu Store VIP Profile';
+        profiles = [{
+          id: 'cfg_' + Date.now(),
+          name: legacyName,
+          rawUri: legacyConfig,
+          isLocked: false,
+          note: '',
+          expiresAt: 0,
+          addedAt: Date.now()
+        }];
+        localStorage.setItem('nishu_config_profiles', JSON.stringify(profiles));
+        localStorage.setItem('nishu_active_config_id', profiles[0].id);
+      }
+      return Array.isArray(profiles) ? profiles : [];
+    }
+
+    function saveAllProfiles(profiles) {
+      try {
+        localStorage.setItem('nishu_config_profiles', JSON.stringify(profiles));
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function getActiveProfile() {
+      const profiles = getAllProfiles();
+      if (!profiles || profiles.length === 0) return null;
+      const activeId = localStorage.getItem('nishu_active_config_id');
+      const found = profiles.find(p => p.id === activeId);
+      return found || profiles[0];
+    }
+
+    function setActiveProfile(id, suppressToast) {
+      const profiles = getAllProfiles();
+      const profile = profiles.find(p => p.id === id);
+      if (!profile) return;
+
+      localStorage.setItem('nishu_active_config_id', profile.id);
+      localStorage.setItem('nishu_saved_vpn_config', profile.rawUri);
+      localStorage.setItem('nishu_vpn_config_name', profile.name);
+
+      if (window.AndroidBridge && window.AndroidBridge.syncVpnConfig) {
+        try { window.AndroidBridge.syncVpnConfig(profile.rawUri); } catch (e) {}
+      }
+
+      renderConfigProfiles();
+      if (!suppressToast) {
+        showToast('Active: ' + (profile.name || 'VIP Profile'));
+      }
+    }
+
+    function loadSavedVpnConfig() {
+      renderConfigProfiles();
+    }
+
+    function renderConfigProfiles() {
+      const profiles = getAllProfiles();
+      const active = getActiveProfile();
+
+      // Update Active Card elements
+      const badge = document.getElementById('vpnConfigBadge');
+      const nameEl = document.getElementById('vpnConfigName');
+      const serverMeta = document.getElementById('vpnActiveServerMeta');
+      const lockMeta = document.getElementById('vpnActiveLockMeta');
+      const countBadge = document.getElementById('profilesCountBadge');
+      const btnEditActive = document.getElementById('btnEditActiveConfig');
+
+      if (countBadge) {
+        countBadge.textContent = profiles.length;
+      }
+
+      if (active && active.rawUri) {
+        if (badge) {
+          badge.className = 'config-badge loaded';
+          badge.innerHTML = '<span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#10b981;margin-right:5px;vertical-align:1px;"></span>Ready';
+        }
+        if (nameEl) {
+          nameEl.textContent = active.name || 'Nishu Store VIP Profile';
+          nameEl.style.color = 'var(--neon-cyan)';
+        }
+
+        const parsed = parseVlessUri(active.rawUri);
+        if (serverMeta) {
+          if (active.isLocked) {
+            serverMeta.textContent = 'Server: ******* (Concealed)';
+          } else if (parsed) {
+            serverMeta.textContent = 'SNI: ' + (parsed.sni || parsed.host || parsed.address || 'Standard');
+          } else {
+            serverMeta.textContent = 'Server: Configured';
+          }
+        }
+
+        if (lockMeta) {
+          if (active.isLocked) {
+            lockMeta.innerHTML = '<span style="display:inline-flex;align-items:center;gap:3px;"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>Locked</span>';
+            lockMeta.style.color = '#f87171';
+          } else {
+            lockMeta.innerHTML = '<span style="display:inline-flex;align-items:center;gap:3px;"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 9.9-1"></path></svg>Unlocked</span>';
+            lockMeta.style.color = '#34d399';
+          }
+        }
+
+        if (btnEditActive) {
+          if (active.isLocked) {
+            btnEditActive.classList.add('disabled');
+            btnEditActive.style.pointerEvents = 'none';
+            btnEditActive.style.opacity = '0.35';
+            btnEditActive.title = 'Config is Locked (Cannot Edit)';
+          } else {
+            btnEditActive.classList.remove('disabled');
+            btnEditActive.style.pointerEvents = 'auto';
+            btnEditActive.style.opacity = '1';
+            btnEditActive.title = 'Edit Configuration';
+          }
+        }
+
+        // Sync with Android Bridge
+        if (window.AndroidBridge && window.AndroidBridge.syncVpnConfig) {
+          try { window.AndroidBridge.syncVpnConfig(active.rawUri); } catch (e) {}
+        }
+      } else {
+        if (badge) {
+          badge.className = 'config-badge empty';
+          badge.innerHTML = '<span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#ef4444;margin-right:5px;vertical-align:1px;"></span>Not Loaded';
+        }
+        if (nameEl) {
+          nameEl.textContent = 'No VIP link imported';
+          nameEl.style.color = 'var(--text-dim)';
+        }
+        if (serverMeta) serverMeta.textContent = 'Server: None';
+        if (lockMeta) {
+          lockMeta.textContent = 'Empty';
+          lockMeta.style.color = 'var(--text-dim)';
+        }
+        if (btnEditActive) {
+          btnEditActive.classList.add('disabled');
+          btnEditActive.style.pointerEvents = 'none';
+          btnEditActive.style.opacity = '0.35';
+        }
+      }
+
+      // Render Profiles List
+      const container = document.getElementById('profilesListContainer');
+      if (!container) return;
+
+      if (profiles.length === 0) {
+        container.innerHTML = `
+          <div style="text-align: center; padding: 20px 10px; color: var(--text-dim); font-size: 0.78rem;">
+            No saved profiles yet.<br>Tap <b>+ Add Config</b> to import from clipboard or storage.
+          </div>
+        `;
+        return;
+      }
+
+      let html = '';
+      const now = Date.now();
+      profiles.forEach(p => {
+        const isActive = active && active.id === p.id;
+        const parsed = parseVlessUri(p.rawUri);
+        const isExpired = p.expiresAt && p.expiresAt > 0 && now > p.expiresAt;
+
+        let sniLabel = 'Standard';
+        if (p.isLocked) {
+          sniLabel = 'Protected Host';
+        } else if (parsed) {
+          sniLabel = parsed.sni || parsed.host || parsed.address || 'Standard';
+        }
+
+        let expiryBadge = '';
+        if (isExpired) {
+          expiryBadge = `<span class="profile-badge badge-expired">Expired</span>`;
+        } else if (p.expiresAt && p.expiresAt > 0) {
+          const daysLeft = Math.ceil((p.expiresAt - now) / 86400000);
+          expiryBadge = `<span class="profile-badge badge-unlocked" style="color:#f59e0b; border-color: rgba(245,158,11,0.4);">${daysLeft}d left</span>`;
+        }
+
+        const lockBadge = p.isLocked
+          ? '<span class="profile-badge badge-locked"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:middle;margin-right:3px;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>Locked</span>'
+          : '<span class="profile-badge badge-unlocked"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:middle;margin-right:3px;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 9.9-1"></path></svg>Unlocked</span>';
+
+        html += `
+          <div class="profile-item ${isActive ? 'active' : ''}" onclick="selectProfileFromList('${p.id}')">
+            <div class="profile-left">
+              <div class="profile-radio">
+                <div class="profile-radio-dot"></div>
+              </div>
+              <div class="profile-info">
+                <div class="profile-name">${escapeHtml(p.name || 'VIP Config')}</div>
+                <div class="profile-meta-row">
+                  <span class="profile-badge badge-vless">VLESS</span>
+                  ${lockBadge}
+                  ${expiryBadge}
+                  <span class="profile-server-sub">${escapeHtml(sniLabel)}</span>
+                </div>
+              </div>
+            </div>
+            <div class="profile-actions" onclick="event.stopPropagation()">
+              <button class="btn-profile-act share" onclick="shareSelectedConfig('${p.id}')" title="Share Config">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+              </button>
+              ${p.isLocked ? `
+              <button class="btn-profile-act disabled" style="opacity: 0.35; cursor: not-allowed; pointer-events: none;" title="Locked (Cannot Edit)">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+              </button>
+              ` : `
+              <button class="btn-profile-act" onclick="openConfigEditorForProfile('${p.id}')" title="Edit Config">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+              </button>
+              `}
+              <button class="btn-profile-act delete" onclick="deleteProfile('${p.id}', event)" title="Delete Config">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+              </button>
+            </div>
+          </div>
+        `;
+      });
+      container.innerHTML = html;
+    }
+
+    function selectProfileFromList(id) {
+      const prevActive = getActiveProfile();
+      setActiveProfile(id, false);
+      const newActive = getActiveProfile();
+      if (prevActive && newActive && prevActive.id !== newActive.id) {
+        restartVpnIfRunning(newActive.rawUri);
+      }
+    }
+
+    function escapeHtml(text) {
+      if (!text) return '';
+      return String(text).replace(/[&<>"']/g, function(m) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m];
+      });
+    }
+
+    function deleteProfile(id, event) {
+      if (event) event.stopPropagation();
+      let profiles = getAllProfiles();
+      const profile = profiles.find(p => p.id === id);
+      if (!profile) return;
+
+      if (!confirm(`Are you sure you want to delete '${profile.name}'?`)) return;
+
+      const activeId = localStorage.getItem('nishu_active_config_id');
+      const deletingActive = activeId === id;
+      const vpnWasRunning = deletingActive && (
+        isVpnConnected ||
+        (window.AndroidBridge && window.AndroidBridge.isVpnRunning && window.AndroidBridge.isVpnRunning())
+      );
+      profiles = profiles.filter(p => p.id !== id);
+      saveAllProfiles(profiles);
+
+      if (deletingActive) {
+        if (profiles.length > 0) {
+          setActiveProfile(profiles[0].id, true);
+          if (vpnWasRunning) restartVpnIfRunning(profiles[0].rawUri);
+        } else {
+          localStorage.removeItem('nishu_active_config_id');
+          localStorage.removeItem('nishu_saved_vpn_config');
+          localStorage.removeItem('nishu_vpn_config_name');
+          if (window.AndroidBridge && window.AndroidBridge.syncVpnConfig) {
+            try { window.AndroidBridge.syncVpnConfig(''); } catch (e) {}
+          }
+          if (vpnWasRunning && window.AndroidBridge && window.AndroidBridge.stopVpn) {
+            try { window.AndroidBridge.stopVpn(); } catch (e) {}
+          }
+          window.onVpnStateChanged('DISCONNECTED', '');
+        }
+      }
+      renderConfigProfiles();
+      showToast('Profile deleted');
+    }
+
+    // Modal Control: Add Config
+    function openAddConfigModal() {
+      const modal = document.getElementById('addConfigChoiceModal');
+      if (modal) modal.style.display = 'flex';
+    }
+    function closeAddConfigModal() {
+      const modal = document.getElementById('addConfigChoiceModal');
+      if (modal) modal.style.display = 'none';
+    }
+
+    function addFromClipboardChoice() {
+      closeAddConfigModal();
+      importConfigFromClipboard();
+    }
+
+    function addFromFileChoice() {
+      closeAddConfigModal();
+      if (window.AndroidBridge && window.AndroidBridge.openFilePicker) {
+        try {
+          window.AndroidBridge.openFilePicker();
+          return;
+        } catch (e) {}
+      }
+      const fileInput = document.getElementById('nishuFileInput');
+      if (fileInput) fileInput.click();
+    }
+
+    function addFromScratchChoice() {
+      closeAddConfigModal();
+      currentEditingProfileId = null;
+      openConfigEditor('');
+    }
+
+    function handleHtmlFileSelect(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        const text = evt.target.result;
+        if (text && text.trim()) {
+          handleIncomingFileOrLink(text.trim(), file.name || 'file');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    // Handle Incoming File or Link (Auto-import from WhatsApp / Telegram / File Picker / Clipboard)
+    function handleIncomingFileOrLink(rawContent, source) {
+      if (!rawContent || typeof rawContent !== 'string') return;
+      const trimmed = rawContent.trim();
+
+      // Check if it's locked JSON or nishu://lock/
+      if (trimmed.startsWith('nishu://lock/') || (trimmed.startsWith('{') && trimmed.includes('"NishuStore"'))) {
+        processLockedContent(trimmed);
+        return;
+      }
+
+      // Check for raw VLESS link
+      const match = trimmed.match(/(vless|vmess|trojan):\/\/[^\s]+/i);
+      if (match) {
+        const rawUri = match[0];
+        let remark = 'Nishu Store VIP Profile';
+        if (rawUri.includes('#')) {
+          try {
+            const tag = decodeURIComponent(rawUri.split('#')[1] || '').trim();
+            if (tag) remark = tag;
+          } catch (e) {}
+        }
+
+        const newProfile = {
+          id: 'cfg_' + Date.now(),
+          name: remark,
+          rawUri: rawUri,
+          isLocked: false,
+          note: '',
+          expiresAt: 0,
+          addedAt: Date.now()
+        };
+
+        const profiles = getAllProfiles();
+        profiles.unshift(newProfile);
+        saveAllProfiles(profiles);
+        setActiveProfile(newProfile.id, true);
+        renderConfigProfiles();
+        showToast('Config Imported: ' + remark);
+        return;
+      }
+
+      showToast('Unrecognized config format');
+    }
+
+    // Process Encrypted Locked Content
+    function processLockedContent(content, optPassword) {
+      let decResStr = '';
+      if (window.AndroidBridge && window.AndroidBridge.decryptConfig) {
+        try {
+          decResStr = window.AndroidBridge.decryptConfig(content, optPassword || '');
+        } catch (e) {
+          console.error(e);
+        }
+      }
+
+      let res = null;
+      if (decResStr) {
+        try {
+          res = JSON.parse(decResStr);
+        } catch (e) {}
+      }
+
+      if (!res) {
+        showToast('Failed to parse locked config');
+        return;
+      }
+
+      if (res.status === 'EXPIRED') {
+        alert('This configuration has expired and can no longer be used.');
+        return;
+      }
+
+      if (res.status === 'PASSWORD_REQUIRED') {
+        pendingLockPayload = content;
+        openPasswordPromptModal(res.remark || 'Nishu VIP', res.note || 'Protected by creator');
+        return;
+      }
+
+      if (res.status === 'SUCCESS' && res.rawUri) {
+        const newProfile = {
+          id: 'cfg_' + Date.now(),
+          name: res.remark || 'Nishu VIP (Locked)',
+          rawUri: res.rawUri,
+          isLocked: true,
+          note: res.note || '',
+          expiresAt: res.expiresAt || 0,
+          addedAt: Date.now()
+        };
+
+        const profiles = getAllProfiles();
+        profiles.unshift(newProfile);
+        saveAllProfiles(profiles);
+        setActiveProfile(newProfile.id, true);
+        renderConfigProfiles();
+        closePasswordModal();
+        showToast('Locked Config Imported & Ready');
+        return;
+      }
+
+      showToast(res.message || 'Decryption failed');
+    }
+
+    // Bridge Callback for Base64 (from Android Intent)
+    window.handleIncomingFileOrLinkBase64 = function(b64, type) {
+      try {
+        const decoded = decodeURIComponent(escape(atob(b64)));
+        handleIncomingFileOrLink(decoded, type);
+      } catch (e) {
+        try {
+          handleIncomingFileOrLink(atob(b64), type);
+        } catch (err) {
+          console.error(err);
+        }
+      }
+    };
+
+    // Password Prompt Modal
+    function openPasswordPromptModal(remark, note) {
+      const modal = document.getElementById('passwordPromptModal');
+      const rEl = document.getElementById('pwdPromptRemark');
+      const nEl = document.getElementById('pwdPromptNote');
+      const input = document.getElementById('pwdPromptInput');
+      if (rEl) rEl.textContent = remark;
+      if (nEl) nEl.textContent = 'Note: ' + (note || 'None');
+      if (input) input.value = '';
+      if (modal) modal.style.display = 'flex';
+      setTimeout(() => { if (input) input.focus(); }, 150);
+    }
+    function closePasswordModal() {
+      const modal = document.getElementById('passwordPromptModal');
+      if (modal) modal.style.display = 'none';
+      pendingLockPayload = null;
+    }
+    function submitPasswordUnlock() {
+      const input = document.getElementById('pwdPromptInput');
+      const pwd = input ? input.value.trim() : '';
+      if (!pwd) {
+        showToast('Please enter password');
+        return;
+      }
+      if (pendingLockPayload) {
+        processLockedContent(pendingLockPayload, pwd);
+      }
+    }
+
+    // Share Modal Logic
+    function shareActiveConfig() {
+      const active = getActiveProfile();
+      if (!active) {
+        showToast('No active profile to share');
+        return;
+      }
+      openShareModal(active);
+    }
+
+    function shareSelectedConfig(id) {
+      const profiles = getAllProfiles();
+      const p = profiles.find(item => item.id === id);
+      if (!p) return;
+      openShareModal(p);
+    }
+
+    function openShareModal(profile) {
+      currentShareProfile = profile;
+      const modal = document.getElementById('shareConfigModal');
+      const title = document.getElementById('shareModalTitle');
+      const preview = document.getElementById('shareUnlockPreview');
+      const noteInput = document.getElementById('shareLockNote');
+      const passToggle = document.getElementById('shareLockPassToggle');
+      const passInput = document.getElementById('shareLockPassword');
+      const tabsContainer = document.getElementById('shareTabsContainer');
+
+      if (title) {
+        title.textContent = profile.isLocked ? ('Share Locked: ' + (profile.name || 'Config')) : ('Share: ' + (profile.name || 'Config'));
+      }
+      if (preview) {
+        preview.textContent = profile.isLocked ? 'Protected locked configuration' : profile.rawUri;
+      }
+      if (noteInput) noteInput.value = profile.note || (profile.name + ' - Nishu VIP');
+      if (passToggle) passToggle.checked = false;
+      if (passInput) {
+        passInput.value = '';
+        passInput.style.display = 'none';
+      }
+
+      if (profile.isLocked) {
+        if (tabsContainer) tabsContainer.style.display = 'none';
+        switchShareTab('lock');
+      } else {
+        if (tabsContainer) tabsContainer.style.display = 'flex';
+        switchShareTab('unlock');
+      }
+
+      if (modal) modal.style.display = 'flex';
+    }
+
+    function closeShareModal() {
+      const modal = document.getElementById('shareConfigModal');
+      if (modal) modal.style.display = 'none';
+      currentShareProfile = null;
+    }
+
+    function switchShareTab(tab) {
+      const tabUnlock = document.getElementById('tabShareUnlock');
+      const tabLock = document.getElementById('tabShareLock');
+      const panelUnlock = document.getElementById('panelShareUnlock');
+      const panelLock = document.getElementById('panelShareLock');
+
+      if (tab === 'unlock') {
+        if (tabUnlock) tabUnlock.classList.add('active');
+        if (tabLock) tabLock.classList.remove('active');
+        if (panelUnlock) panelUnlock.style.display = 'block';
+        if (panelLock) panelLock.style.display = 'none';
+      } else {
+        if (tabLock) tabLock.classList.add('active');
+        if (tabUnlock) tabUnlock.classList.remove('active');
+        if (panelLock) panelLock.style.display = 'block';
+        if (panelUnlock) panelUnlock.style.display = 'none';
+      }
+    }
+
+    function toggleSharePasswordInput() {
+      const toggle = document.getElementById('shareLockPassToggle');
+      const input = document.getElementById('shareLockPassword');
+      if (input && toggle) {
+        input.style.display = toggle.checked ? 'block' : 'none';
+        if (toggle.checked) input.focus();
+      }
+    }
+
+    function copyPlainShareLink() {
+      if (!currentShareProfile || !currentShareProfile.rawUri) return;
+      if (currentShareProfile.isLocked) {
+        showToast('This config is locked and cannot be shared as plain link');
+        return;
+      }
+      copyToClipboardSafe(currentShareProfile.rawUri, 'VLESS Link Copied to Clipboard!');
+      closeShareModal();
+    }
+
+    function copyLockedShareLink() {
+      const enc = buildCurrentLockExport();
+      if (!enc || !enc.lockedLink) return;
+      copyToClipboardSafe(enc.lockedLink, 'Locked Link (nishu://lock/) Copied!');
+      closeShareModal();
+    }
+
+    function exportLockedShareFile() {
+      const enc = buildCurrentLockExport();
+      if (!enc || !enc.lockedJson) return;
+      const fileName = (currentShareProfile.name || 'Nishu_VIP').replace(/[^a-zA-Z0-9_-]/g, '_') + '.nishu';
+
+      if (window.AndroidBridge && window.AndroidBridge.shareNishuFile) {
+        try {
+          window.AndroidBridge.shareNishuFile(fileName, enc.lockedJson);
+          closeShareModal();
+          return;
+        } catch (e) {
+          console.error(e);
+        }
+      }
+
+      // Web Fallback: download file
+      const blob = new Blob([enc.lockedJson], { type: 'application/octet-stream' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = fileName;
+      a.click();
+      closeShareModal();
+      showToast('Downloaded .nishu file');
+    }
+
+    function buildCurrentLockExport() {
+      if (!currentShareProfile || !currentShareProfile.rawUri) return null;
+      const note = document.getElementById('shareLockNote').value.trim();
+      const expiryDays = parseInt(document.getElementById('shareLockExpiry').value || '0', 10);
+      const expiresAt = expiryDays > 0 ? (Date.now() + expiryDays * 86400000) : 0;
+      const passToggle = document.getElementById('shareLockPassToggle');
+      const passInput = document.getElementById('shareLockPassword');
+      const password = (passToggle && passToggle.checked && passInput) ? passInput.value.trim() : '';
+
+      if (window.AndroidBridge && window.AndroidBridge.encryptConfig) {
+        try {
+          const resStr = window.AndroidBridge.encryptConfig(
+            currentShareProfile.rawUri,
+            password,
+            note,
+            currentShareProfile.name,
+            expiresAt
+          );
+          if (resStr) {
+            const res = JSON.parse(resStr);
+            if (res.status === 'SUCCESS') return res;
+          }
+        } catch (e) {
+          console.error(e);
+        }
+      }
+
+      showToast('Encryption service unavailable');
+      return null;
+    }
+
+    function copyToClipboardSafe(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast(successMsg);
+        }).catch(() => {
+          fallbackCopyText(text, successMsg);
+        });
+      } else {
+        fallbackCopyText(text, successMsg);
+      }
+    }
+
+    function fallbackCopyText(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (e) {
+        showToast('Failed to copy');
+      }
+      document.body.removeChild(ta);
+    }
+
+    let isUpdatingConfigFields = false;
+
+    function syncFieldsToRaw() {
+      if (isUpdatingConfigFields) return;
+      isUpdatingConfigFields = true;
+      try {
+        const fields = {
+          remark: document.getElementById('editRemark').value.trim() || 'Nishu Store VIP Profile',
+          address: document.getElementById('editAddress').value.trim(),
+          port: document.getElementById('editPort').value.trim() || '443',
+          uuid: document.getElementById('editUserId').value.trim(),
+          encryption: document.getElementById('editEncryption').value.trim() || 'none',
+          flow: document.getElementById('editFlow').value,
+          network: document.getElementById('editNetwork').value,
+          headerType: document.getElementById('editHeaderType').value.trim() || 'none',
+          host: document.getElementById('editHost').value.trim(),
+          path: document.getElementById('editPath').value.trim() || '/',
+          security: document.getElementById('editSecurity').value,
+          sni: document.getElementById('editSni').value.trim(),
+          fp: document.getElementById('editFp').value,
+          alpn: document.getElementById('editAlpn').value
+        };
+        const raw = buildVlessUri(fields);
+        document.getElementById('editRawUri').value = raw;
+      } finally {
+        isUpdatingConfigFields = false;
+      }
+    }
+
+    function syncRawToFields() {
+      if (isUpdatingConfigFields) return;
+      isUpdatingConfigFields = true;
+      try {
+        const raw = document.getElementById('editRawUri').value.trim();
+        const parsed = parseVlessUri(raw);
+        if (parsed) {
+          populateEditorForm(parsed);
+        }
+      } finally {
+        isUpdatingConfigFields = false;
+      }
+    }
+
+    function setSelectValueSafely(selectId, val, defaultVal) {
+      const sel = document.getElementById(selectId);
+      if (!sel) return;
+      const target = (val !== undefined && val !== null && String(val).trim() !== '') ? String(val).trim() : (defaultVal || '');
+      const normalizedTarget = target.toLowerCase().replace(/\s+/g, '');
+
+      // 1. Direct match on value
+      for (let i = 0; i < sel.options.length; i++) {
+        if (sel.options[i].value === target) {
+          sel.selectedIndex = i;
+          return;
+        }
+      }
+
+      // 2. Normalized match (casing + whitespace stripped, e.g. "h2, http/1.1" matches "h2,http/1.1")
+      for (let i = 0; i < sel.options.length; i++) {
+        const optVal = sel.options[i].value.toLowerCase().replace(/\s+/g, '');
+        if (optVal === normalizedTarget) {
+          sel.selectedIndex = i;
+          return;
+        }
+      }
+
+      // 3. Dynamic option injection for custom / non-standard values
+      if (target && target !== 'none') {
+        const newOpt = document.createElement('option');
+        newOpt.value = target;
+        newOpt.textContent = target;
+        sel.appendChild(newOpt);
+        sel.value = target;
+        return;
+      }
+
+      // 4. Fallback to defaultVal or first option
+      if (defaultVal) {
+        for (let i = 0; i < sel.options.length; i++) {
+          if (sel.options[i].value === defaultVal) {
+            sel.selectedIndex = i;
+            return;
+          }
+        }
+      }
+      if (sel.options.length > 0) sel.selectedIndex = 0;
+    }
+
+    function populateEditorForm(f) {
+      document.getElementById('editRemark').value = f.remark || 'Nishu Store VIP Profile';
+      document.getElementById('editAddress').value = f.address || '';
+      document.getElementById('editPort').value = f.port || '443';
+      document.getElementById('editUserId').value = f.uuid || '';
+      document.getElementById('editEncryption').value = f.encryption || 'none';
+      setSelectValueSafely('editFlow', f.flow, 'none');
+      setSelectValueSafely('editNetwork', f.network, 'ws');
+      document.getElementById('editHeaderType').value = f.headerType || 'none';
+      document.getElementById('editHost').value = f.host || '';
+      document.getElementById('editPath').value = f.path || '/';
+      setSelectValueSafely('editSecurity', f.security, 'tls');
+      document.getElementById('editSni').value = f.sni || '';
+      setSelectValueSafely('editFp', f.fp, 'none');
+      setSelectValueSafely('editAlpn', f.alpn, 'none');
+    }
+
+    function openConfigEditor(configString) {
+      const modal = document.getElementById('configEditorModal');
+      if (!modal) return;
+
+      let cfg = configString || '';
+      if (!cfg) {
+        const active = getActiveProfile();
+        if (active) cfg = active.rawUri;
+      }
+
+      let parsed = parseVlessUri(cfg);
+      if (!parsed) {
+        parsed = {
+          remark: 'Nishu Store VIP Profile',
+          address: 'nishustore.vpnxhub.com',
+          port: '2053',
+          uuid: '',
+          encryption: 'none',
+          flow: 'none',
+          network: 'ws',
+          headerType: 'none',
+          host: '',
+          path: '/',
+          security: 'tls',
+          sni: 'www.youtube.com',
+          fp: 'chrome',
+          alpn: 'h2,http/1.1'
+        };
+      }
+
+      isUpdatingConfigFields = true;
+      populateEditorForm(parsed);
+      document.getElementById('editRawUri').value = cfg || buildVlessUri(parsed);
+      isUpdatingConfigFields = false;
+
+      attachEditorListeners();
+      modal.style.display = 'flex';
+    }
+
+    function openConfigEditorFromActive() {
+      const active = getActiveProfile();
+      if (!active) {
+        openConfigEditor('');
+        return;
+      }
+      if (active.isLocked) {
+        showToast('This config is locked and cannot be edited');
+        return;
+      }
+      currentEditingProfileId = active.id;
+      openConfigEditor(active.rawUri);
+    }
+
+    function openConfigEditorForProfile(id) {
+      const profiles = getAllProfiles();
+      const p = profiles.find(item => item.id === id);
+      if (!p) return;
+      if (p.isLocked) {
+        showToast('This config is locked and cannot be edited');
+        return;
+      }
+      currentEditingProfileId = p.id;
+      openConfigEditor(p.rawUri);
+    }
+
+    function closeConfigEditor() {
+      const modal = document.getElementById('configEditorModal');
+      if (modal) modal.style.display = 'none';
+      currentEditingProfileId = null;
+    }
+
+    let editorListenersAttached = false;
+    function attachEditorListeners() {
+      if (editorListenersAttached) return;
+      editorListenersAttached = true;
+
+      const inputIds = [
+        'editRemark', 'editAddress', 'editPort', 'editUserId', 'editEncryption',
+        'editFlow', 'editNetwork', 'editHeaderType', 'editHost', 'editPath',
+        'editSecurity', 'editSni', 'editFp', 'editAlpn'
+      ];
+
+      inputIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('input', syncFieldsToRaw);
+          el.addEventListener('change', syncFieldsToRaw);
+        }
+      });
+
+      const rawEl = document.getElementById('editRawUri');
+      if (rawEl) {
+        rawEl.addEventListener('input', syncRawToFields);
+      }
+    }
+
+    function restartVpnIfRunning(newConfig) {
+      const isRunning = (typeof isVpnConnected !== 'undefined' && isVpnConnected) ||
+                        (window.AndroidBridge && window.AndroidBridge.isVpnRunning && window.AndroidBridge.isVpnRunning());
+      if (isRunning) {
+        showToast('Applying changes & reconnecting VPN...');
+        if (window.AndroidBridge && window.AndroidBridge.stopVpn) {
+          window.AndroidBridge.stopVpn();
+          setTimeout(() => {
+            if (window.AndroidBridge && window.AndroidBridge.startVpn) {
+              window.onVpnStateChanged('CONNECTING', '');
+              window.AndroidBridge.startVpn(newConfig);
+            }
+          }, 800);
+        } else {
+          // Web Preview Simulator
+          window.onVpnStateChanged('CONNECTING', '');
+          setTimeout(() => {
+            window.onVpnStateChanged('CONNECTED', '');
+          }, 800);
+        }
+        return true;
+      }
+      return false;
+    }
+
+    function saveEditedConfig() {
+      syncFieldsToRaw();
+      const rawUri = document.getElementById('editRawUri').value.trim();
+      if (!rawUri || !rawUri.startsWith('vless://')) {
+        showToast('Please enter a valid VLESS config');
+        return;
+      }
+
+      const remark = document.getElementById('editRemark').value.trim() || 'Nishu Store VIP Profile';
+      let profiles = getAllProfiles();
+
+      if (currentEditingProfileId) {
+        const idx = profiles.findIndex(p => p.id === currentEditingProfileId);
+        if (idx !== -1) {
+          profiles[idx].name = remark;
+          profiles[idx].rawUri = rawUri;
+          saveAllProfiles(profiles);
+          setActiveProfile(profiles[idx].id, true);
+        }
+      } else {
+        const newProfile = {
+          id: 'cfg_' + Date.now(),
+          name: remark,
+          rawUri: rawUri,
+          isLocked: false,
+          note: '',
+          expiresAt: 0,
+          addedAt: Date.now()
+        };
+        profiles.unshift(newProfile);
+        saveAllProfiles(profiles);
+        setActiveProfile(newProfile.id, true);
+      }
+
+      currentEditingProfileId = null;
+      renderConfigProfiles();
+      closeConfigEditor();
+
+      const restarted = restartVpnIfRunning(rawUri);
+      if (!restarted) {
+        showToast('Config Saved & Applied Successfully');
+      }
+    }
+
+    function importConfigFromClipboard() {
+      let clipText = '';
+      if (window.AndroidBridge && window.AndroidBridge.getClipboardText) {
+        try {
+          clipText = window.AndroidBridge.getClipboardText();
+        } catch (e) {
+          console.error(e);
+        }
+      }
+
+      if (clipText && clipText.trim()) {
+        handleIncomingFileOrLink(clipText.trim(), 'clipboard');
+        return;
+      }
+
+      if (navigator.clipboard && navigator.clipboard.readText) {
+        navigator.clipboard.readText().then(text => {
+          if (text && text.trim()) {
+            handleIncomingFileOrLink(text.trim(), 'clipboard');
+          } else {
+            promptForManualLink();
+          }
+        }).catch(() => {
+          promptForManualLink();
+        });
+        return;
+      }
+
+      promptForManualLink();
+    }
+
+    function promptForManualLink() {
+      const manual = prompt('Paste your VIP VLESS link or Locked nishu:// link here:');
+      if (manual && manual.trim()) {
+        handleIncomingFileOrLink(manual.trim(), 'manual');
+      }
+    }
+
+    function processConfigString(raw) {
+      handleIncomingFileOrLink(raw, 'clipboard');
+    }
+
+    function clearSavedConfig() {
+      const active = getActiveProfile();
+      if (active) {
+        deleteProfile(active.id);
+      } else {
+        showToast('No active profile to clear');
+      }
+    }
+
+    // Toggle VPN Connection
+    function toggleVpn() {
+      if (isVpnConnected || isVpnConnecting) {
+        // Disconnect
+        if (window.AndroidBridge && window.AndroidBridge.stopVpn) {
+          window.AndroidBridge.stopVpn();
+        } else {
+          window.onVpnStateChanged('DISCONNECTED', '');
+        }
+      } else {
+        // Connect
+        const active = getActiveProfile();
+        if (!active || !active.rawUri) {
+          showToast('Please add & select a VPN config first');
+          return;
+        }
+        if (active.expiresAt && active.expiresAt > 0 && Date.now() > active.expiresAt) {
+          alert('This configuration has expired. Please select or import an active config.');
+          return;
+        }
+        const savedConfig = active.rawUri;
+
+        if (window.AndroidBridge && window.AndroidBridge.startVpn) {
+          window.onVpnStateChanged('CONNECTING', '');
+          window.AndroidBridge.startVpn(savedConfig);
+        } else {
+          // Web Preview Simulator
+          window.onVpnStateChanged('CONNECTING', '');
+          setTimeout(() => {
+            window.onVpnStateChanged('CONNECTED', '');
+          }, 1000);
+        }
+      }
+    }
+
+    // Speed Formatter
+    function formatSpeed(bytesPerSec) {
+      if (!bytesPerSec || bytesPerSec <= 0) return '0.0 KB/s';
+      if (bytesPerSec < 1024) return bytesPerSec + ' B/s';
+      if (bytesPerSec < 1024 * 1024) return (bytesPerSec / 1024).toFixed(1) + ' KB/s';
+      return (bytesPerSec / (1024 * 1024)).toFixed(2) + ' MB/s';
+    }
+
+    // Seconds to HH:MM:SS Formatter
+    function formatDuration(sec) {
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      return [
+        h < 10 ? '0' + h : h,
+        m < 10 ? '0' + m : m,
+        s < 10 ? '0' + s : s
+      ].join(':');
+    }
+
+    // 5-Second VIP Connected Popup Controller
+    let vpnBannerTimeout = null;
+    function showVpnConnectedBanner() {
+      const banner = document.getElementById('vpnConnectBanner');
+      if (!banner) return;
+      banner.classList.remove('show');
+      void banner.offsetWidth; // Trigger reflow to restart CSS animation
+      banner.classList.add('show');
+      if (vpnBannerTimeout) clearTimeout(vpnBannerTimeout);
+      vpnBannerTimeout = setTimeout(() => {
+        banner.classList.remove('show');
+      }, 5000);
+    }
+
+    // Callbacks from Native Java NishuVpnService / V2rayController via MainActivity
+    window.onVpnStateChanged = function(state, message) {
+      const s = (state || '').toUpperCase();
+      const btnPower = document.getElementById('btnVpnPower');
+      const powerRing = document.getElementById('vpnPowerRing');
+      const statusText = document.getElementById('vpnStatusText');
+      const timerText = document.getElementById('vpnTimerText');
+      const badgeDot = document.getElementById('vpnBadgeDot');
+      const tunnelStatus = document.getElementById('vpnTunnelStatus');
+      const tabDot = document.getElementById('vpnTabDot');
+      const downSpeed = document.getElementById('vpnDownSpeed');
+      const upSpeed = document.getElementById('vpnUpSpeed');
+
+      if (s === 'CONNECTED') {
+        const wasConnected = isVpnConnected;
+        isVpnConnected = true;
+        isVpnConnecting = false;
+        if (btnPower) btnPower.className = 'btn-vpn-power connected';
+        if (powerRing) powerRing.className = 'vpn-power-ring connected';
+        if (badgeDot) badgeDot.className = 'vpn-badge-dot connected';
+        if (tabDot) tabDot.className = 'vpn-live-dot active';
+        if (statusText) {
+          statusText.textContent = 'CONNECTED';
+          statusText.style.color = '#10b981';
+        }
+        if (tunnelStatus) tunnelStatus.textContent = 'TUNNEL ACTIVE';
+        if (!wasConnected) {
+          if (btnPower) btnPower.classList.add('connected-enter');
+          setTimeout(() => {
+            if (btnPower) btnPower.classList.remove('connected-enter');
+          }, 1150);
+          showVpnConnectedBanner();
+          if (window.AndroidBridge && window.AndroidBridge.checkForUpdatesManual) {
+            window.AndroidBridge.checkForUpdatesManual();
+          }
+          startQuotaPolling();
+        }
+      } else if (s === 'CONNECTING') {
+        isVpnConnected = false;
+        isVpnConnecting = true;
+        if (btnPower) btnPower.className = 'btn-vpn-power connecting';
+        if (powerRing) powerRing.className = 'vpn-power-ring connecting';
+        if (badgeDot) badgeDot.className = 'vpn-badge-dot connecting';
+        if (tabDot) tabDot.className = 'vpn-live-dot';
+        if (statusText) {
+          statusText.textContent = 'CONNECTING...';
+          statusText.style.color = 'var(--neon-cyan)';
+        }
+        if (tunnelStatus) tunnelStatus.textContent = 'ESTABLISHING TUNNEL';
+      } else {
+        // DISCONNECTED, STOPPED, or ERROR
+        isVpnConnected = false;
+        isVpnConnecting = false;
+        if (btnPower) btnPower.className = 'btn-vpn-power';
+        if (powerRing) powerRing.className = 'vpn-power-ring';
+        if (badgeDot) badgeDot.className = 'vpn-badge-dot';
+        if (tabDot) tabDot.className = 'vpn-live-dot';
+        if (statusText) {
+          statusText.textContent = 'TAP TO CONNECT';
+          statusText.style.color = '#fff';
+        }
+        if (tunnelStatus) tunnelStatus.textContent = 'TUNNEL DISCONNECTED';
+        if (timerText) timerText.textContent = '00:00:00';
+        if (downSpeed) downSpeed.textContent = '0 B/s';
+        if (upSpeed) upSpeed.textContent = '0 B/s';
+
+        if (s === 'ERROR') {
+          showToast(message || 'Connection failed');
+        }
+      }
+    };
+
+    window.onVpnSpeedStringUpdate = function(duration, downSpeed, upSpeed, downTraffic, upTraffic) {
+      if (!isVpnConnected) return;
+      const timerText = document.getElementById('vpnTimerText');
+      const downSpeedEl = document.getElementById('vpnDownSpeed');
+      const upSpeedEl = document.getElementById('vpnUpSpeed');
+
+      if (timerText && duration) timerText.textContent = duration;
+      if (downSpeedEl && downSpeed) downSpeedEl.textContent = downSpeed;
+      if (upSpeedEl && upSpeed) upSpeedEl.textContent = upSpeed;
+    };
+
+    window.onVpnStatsUpdate = function(uptimeSec, rxBps, txBps) {
+      if (!isVpnConnected) return;
+      const timerText = document.getElementById('vpnTimerText');
+      const downSpeed = document.getElementById('vpnDownSpeed');
+      const upSpeed = document.getElementById('vpnUpSpeed');
+
+      if (timerText) timerText.textContent = formatDuration(uptimeSec);
+      if (downSpeed) downSpeed.textContent = formatSpeed(rxBps);
+      if (upSpeed) upSpeed.textContent = formatSpeed(txBps);
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initApp();
+      setupSwipeGestures();
+      loadSavedVpnConfig();
+    });
+  </script>
+
+  <!-- Floating Toast Notification -->
+  <div class="toast-popup" id="toastPopup"></div>
+</body>
+</html>
