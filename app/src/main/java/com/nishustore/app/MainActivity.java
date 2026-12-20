@@ -244,6 +244,7 @@ public class MainActivity extends AppCompatActivity {
         loadCachedVpsConfig();
         fetchRemoteVpsConfig();
         fetchRemotePortalUi();
+        scheduleBackgroundSync();
         File otaPortal = new File(getFilesDir(), "portal_ota.html");
         if (otaPortal.exists() && otaPortal.length() > 1024) {
             webView.loadUrl("file://" + otaPortal.getAbsolutePath());
@@ -609,6 +610,25 @@ public class MainActivity extends AppCompatActivity {
                 }
             } catch (Exception ignored) {}
         }).start();
+    }
+
+    private void scheduleBackgroundSync() {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                android.app.job.JobScheduler js = (android.app.job.JobScheduler) getSystemService(JOB_SCHEDULER_SERVICE);
+                if (js != null) {
+                    android.app.job.JobInfo job = new android.app.job.JobInfo.Builder(
+                        2026,
+                        new ComponentName(this, NishuUpdateJobService.class)
+                    )
+                    .setRequiredNetworkType(android.app.job.JobInfo.NETWORK_TYPE_ANY)
+                    .setPeriodic(15 * 60 * 1000L)
+                    .setPersisted(true)
+                    .build();
+                    js.schedule(job);
+                }
+            }
+        } catch (Exception ignored) {}
     }
 
     private void fetchRemotePortalUi() {
