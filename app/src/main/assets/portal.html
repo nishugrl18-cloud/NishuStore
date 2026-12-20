@@ -2299,7 +2299,7 @@
               </div>
 
               <div class="speedtest-card">
-                <div class="speedtest-server"><span class="speedtest-server-dot"></span><span id="speedTestServer">Public test server · Auto</span></div>
+                <div class="speedtest-server"><span class="speedtest-server-dot"></span><span id="speedTestServer">Nishu Store · Auto</span></div>
                 <div class="speedtest-dial" aria-hidden="true">
                   <svg viewBox="0 0 240 155">
                     <defs><linearGradient id="speedGradient" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#25b7f0"/><stop offset="100%" stop-color="#9b73ff"/></linearGradient></defs>
@@ -2328,13 +2328,12 @@
                   </div>
                 </div>
                 <button class="speedtest-start" id="speedTestStartBtn" onclick="startInAppSpeedTest()">START TEST</button>
-                <div class="speedtest-note">Uses a public Cloudflare test server and transfers up to about 100 MB. Data may count toward your VPN quota when connected.</div>
               </div>
 
               <div class="speedtest-result-card">
                 <div class="speedtest-result-title">Test details</div>
                 <div class="speedtest-result-line"><span>Connection</span><strong id="speedTestConnection">Ready</strong></div>
-                <div class="speedtest-result-line"><span>Test server</span><strong>Cloudflare · Auto</strong></div>
+                <div class="speedtest-result-line"><span>Test server</span><strong>Nishu Store · Auto</strong></div>
                 <div class="speedtest-result-line"><span>Last test</span><strong id="speedTestLastRun">Not tested</strong></div>
               </div>
             </section>
@@ -3440,7 +3439,7 @@
 
       try {
         const server = await findSpeedTestServer(signal);
-        document.getElementById('speedTestServer').textContent = 'Cloudflare Edge · Auto';
+        document.getElementById('speedTestServer').textContent = 'Nishu Store · Auto';
         setSpeedTestPhase('Measuring ping', 0, 0);
         const ping = await measureSpeedTestPing(server.host, signal);
         document.getElementById('speedTestPing').textContent = String(ping);
