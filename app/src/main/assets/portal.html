@@ -4744,5 +4744,26 @@
 
   <!-- Floating Toast Notification -->
   <div class="toast-popup" id="toastPopup"></div>
+  <div id="firstTimeGuideModal" style="display:none;position:fixed;inset:0;z-index:99999;background:rgba(9,6,18,0.88);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:20px;">
+    <div style="width:100%;max-width:360px;background:#161028;border:1px solid rgba(168,85,247,0.45);border-radius:18px;padding:22px;color:#f3f0ff;box-shadow:0 20px 50px rgba(0,0,0,0.7);">
+      <h2 style="margin:0 0 6px;font-size:18px;color:#e9d5ff;">Welcome to NxVPN</h2>
+      <p style="margin:0 0 14px;font-size:12px;color:#a78bfa;">Quick Guide - Nishu Store</p>
+      <div style="font-size:13px;line-height:1.55;color:#d8b4fe;display:flex;flex-direction:column;gap:10px;">
+        <div><strong style="color:#fff;">1. Account Tab:</strong> Paste your Nishu Store subscription link or ID to load your VIP profile &amp; data quota.</div>
+        <div><strong style="color:#fff;">2. Home Tab:</strong> Tap the center power button to Connect or Disconnect the VPN.</div>
+        <div><strong style="color:#fff;">3. Profiles Tab:</strong> View, edit, or share your saved VPN configurations.</div>
+        <div><strong style="color:#fff;">4. Speed Test Tab:</strong> Check your download, upload speed, and ping.</div>
+      </div>
+      <button onclick="localStorage.setItem('nxvpn_guide_seen','1');document.getElementById('firstTimeGuideModal').style.display='none';" style="width:100%;margin-top:18px;padding:12px;border:none;border-radius:10px;background:linear-gradient(135deg,#9333ea,#6366f1);color:#fff;font-size:14px;font-weight:700;cursor:pointer;">Got It, Let's Start</button>
+    </div>
+  </div>
+  <script>
+    (function(){
+      if(!localStorage.getItem('nxvpn_guide_seen')){
+        var m=document.getElementById('firstTimeGuideModal');
+        if(m) m.style.display='flex';
+      }
+    })();
+  </script>
 </body>
 </html>
