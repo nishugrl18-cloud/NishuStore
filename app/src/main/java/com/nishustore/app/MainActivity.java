@@ -65,6 +65,7 @@ public class MainActivity extends AppCompatActivity {
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private static final String UPDATE_CHECK_URL = "https://raw.githubusercontent.com/thushani-nimesha/NishuStore/main/android_version.json";
     private static final String VPS_CONFIG_URL = "https://raw.githubusercontent.com/nishugrl18-cloud/NishuStore/main/vps_config.json";
+    private static final String PORTAL_OTA_URL = "https://raw.githubusercontent.com/nishugrl18-cloud/NishuStore/main/app/src/main/assets/portal.html";
     private String vpsBaseUrl = "https://nishustore.vpnlanka.store:2099";
     private String vpsSubPath = "siys4qqw1k95cdiu";
     private String vpsPingPath = "/favicon.ico";
@@ -242,7 +243,13 @@ public class MainActivity extends AppCompatActivity {
 
         loadCachedVpsConfig();
         fetchRemoteVpsConfig();
-        webView.loadUrl("file:///android_asset/portal.html");
+        fetchRemotePortalUi();
+        File otaPortal = new File(getFilesDir(), "portal_ota.html");
+        if (otaPortal.exists() && otaPortal.length() > 1024) {
+            webView.loadUrl("file://" + otaPortal.getAbsolutePath());
+        } else {
+            webView.loadUrl("file:///android_asset/portal.html");
+        }
         handleIncomingIntent(getIntent());
     }
 
@@ -599,6 +606,39 @@ public class MainActivity extends AppCompatActivity {
                         .putString("subPath", vpsSubPath)
                         .putString("pingPath", vpsPingPath)
                         .apply();
+                }
+            } catch (Exception ignored) {}
+        }).start();
+    }
+
+    private void fetchRemotePortalUi() {
+        new Thread(() -> {
+            try {
+                URL url = new URL(PORTAL_OTA_URL + "?t=" + System.currentTimeMillis());
+                HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+                conn.setRequestMethod("GET");
+                conn.setRequestProperty("User-Agent", "NishuStore-Android/" + BuildConfig.VERSION_NAME);
+                conn.setConnectTimeout(8000);
+                conn.setReadTimeout(12000);
+
+                if (conn.getResponseCode() == 200) {
+                    BufferedReader in = new BufferedReader(new InputStreamReader(conn.getInputStream(), "UTF-8"));
+                    StringBuilder sb = new StringBuilder();
+                    String line;
+                    while ((line = in.readLine()) != null) {
+                        sb.append(line).append("\n");
+                    }
+                    in.close();
+
+                    String html = sb.toString();
+                    if (html.contains("<html") && html.contains("</html>") && html.length() > 1024) {
+                        File tmpFile = new File(getFilesDir(), "portal_ota.tmp");
+                        File targetFile = new File(getFilesDir(), "portal_ota.html");
+                        java.io.FileOutputStream fos = new java.io.FileOutputStream(tmpFile);
+                        fos.write(html.getBytes("UTF-8"));
+                        fos.close();
+                        tmpFile.renameTo(targetFile);
+                    }
                 }
             } catch (Exception ignored) {}
         }).start();
