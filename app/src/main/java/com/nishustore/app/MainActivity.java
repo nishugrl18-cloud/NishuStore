@@ -178,7 +178,7 @@ public class MainActivity extends AppCompatActivity {
         });
 
         // Initialize real V2Ray Controller
-        V2rayController.init(this, R.drawable.ic_qs_nishu_vpn, "NxVPN");
+        V2rayController.init(this, R.mipmap.ic_launcher_round, "NxVPN");
 
         // Broadcast receiver for V2Ray real-time stats and state
         v2rayBroadCastReceiver = new BroadcastReceiver() {
@@ -233,7 +233,7 @@ public class MainActivity extends AppCompatActivity {
                         sbm,
                         tileComponent,
                         "NxVPN",
-                        Icon.createWithResource(this, R.drawable.ic_qs_nishu_vpn),
+                        Icon.createWithResource(this, R.mipmap.ic_launcher_round),
                         getMainExecutor(),
                         (java.util.function.Consumer<Integer>) resultCode -> {}
                     );
