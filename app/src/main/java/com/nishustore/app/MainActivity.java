@@ -247,7 +247,16 @@ public class MainActivity extends AppCompatActivity {
         scheduleBackgroundSync();
         File otaPortal = new File(getFilesDir(), "portal_ota.html");
         if (otaPortal.exists() && otaPortal.length() > 1024) {
-            webView.loadUrl("file://" + otaPortal.getAbsolutePath());
+            try {
+                java.io.FileInputStream fis = new java.io.FileInputStream(otaPortal);
+                byte[] data = new byte[(int) otaPortal.length()];
+                fis.read(data);
+                fis.close();
+                String otaHtml = new String(data, "UTF-8");
+                webView.loadDataWithBaseURL("file:///android_asset/", otaHtml, "text/html", "UTF-8", null);
+            } catch (Exception e) {
+                webView.loadUrl("file:///android_asset/portal.html");
+            }
         } else {
             webView.loadUrl("file:///android_asset/portal.html");
         }
