@@ -96,7 +96,7 @@ public class NishuVpnTileService extends TileService {
 
             // Ensure V2Ray configuration model is initialized with app details
             if (V2rayConfigs.currentConfig.applicationIcon == 0) {
-                V2rayConfigs.currentConfig.applicationIcon = R.drawable.ic_qs_nishu_vpn;
+                V2rayConfigs.currentConfig.applicationIcon = R.drawable.ic_nxvpn_round;
                 V2rayConfigs.currentConfig.applicationName = "NxVPN";
                 Utilities.copyAssets(this);
             }
@@ -146,7 +146,7 @@ public class NishuVpnTileService extends TileService {
         tile.setState(state);
         tile.setLabel("NxVPN");
         try {
-            tile.setIcon(Icon.createWithResource(this, R.drawable.ic_qs_nishu_vpn));
+            tile.setIcon(Icon.createWithResource(this, R.drawable.ic_nxvpn_round));
         } catch (Exception ignored) {}
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             tile.setSubtitle(subtitle);
