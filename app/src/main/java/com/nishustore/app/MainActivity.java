@@ -373,9 +373,9 @@ public class MainActivity extends AppCompatActivity {
             syncVpnConfig(config);
             runOnUiThread(() -> {
                 try {
-                    config = config.replaceAll("([?&])flow=none(&|$)", "$1").replaceAll("\\?&", "?").replaceAll("[?&]$", "");
-                    config = config.replaceAll("\"flow\"\\s*:\\s*\"none\"\\s*,?", "");
-                    V2rayController.startV2ray(MainActivity.this, "Nishu Store VIP", config, null);
+                    String cleanConfig = config.replaceAll("([?&])flow=none(&|$)", "$1").replaceAll("\\?&", "?").replaceAll("[?&]$", "");
+                    cleanConfig = cleanConfig.replaceAll("\"flow\"\\s*:\\s*\"none\"\\s*,?", "");
+                    V2rayController.startV2ray(MainActivity.this, "Nishu Store VIP", cleanConfig, null);
                 } catch (Exception e) {
                     mainHandler.post(() -> {
                         webView.evaluateJavascript("if(window.onVpnStateChanged){ window.onVpnStateChanged('ERROR', '" + e.getMessage() + "'); }", null);
