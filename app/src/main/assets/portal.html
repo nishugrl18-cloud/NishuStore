@@ -3324,7 +3324,7 @@
       };
 
       try {
-        await Promise.all([worker(0), worker(1), worker(2)]);
+        await Promise.all([worker(0), worker(1), worker(2), worker(3), worker(4), worker(5)]);
       } finally {
         clearTimeout(stopAtLimit);
         clearInterval(meter);
@@ -3405,7 +3405,7 @@
       };
 
       try {
-        await Promise.all([worker(0), worker(1), worker(2), worker(3)]);
+        await Promise.all([worker(0), worker(1), worker(2), worker(3), worker(4), worker(5)]);
       } finally {
         clearTimeout(stopAtLimit);
         clearInterval(meter);
