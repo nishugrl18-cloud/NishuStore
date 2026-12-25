@@ -307,26 +307,12 @@ public class MainActivity extends AppCompatActivity {
 
         @JavascriptInterface
         public void startVpn(String config) {
-            syncVpnConfig(config);
-            runOnUiThread(() -> {
-                try {
-                    String cleanConfig = config.replaceAll("([?&])flow=none(&|$)", "$1").replaceAll("\\?&", "?").replaceAll("[?&]$", "");
-                    cleanConfig = cleanConfig.replaceAll("\"flow\"\\s*:\\s*\"none\"\\s*,?", "");
-                    V2rayController.startV2ray(MainActivity.this, "Nishu Store VIP", cleanConfig, null);
-                } catch (Exception e) {
-                    mainHandler.post(() -> {
-                        webView.evaluateJavascript("if(window.onVpnStateChanged){ window.onVpnStateChanged('ERROR', '" + e.getMessage() + "'); }", null);
-                    });
-                }
-            });
+            runOnUiThread(() -> Toast.makeText(MainActivity.this, "VPN core disabled", Toast.LENGTH_SHORT).show());
         }
 
         @JavascriptInterface
         public void stopVpn() {
             runOnUiThread(() -> {
-                try {
-                    V2rayController.stopV2ray(MainActivity.this);
-                } catch (Exception ignored) {}
                 lastVpnState = "DISCONNECTED";
                 webView.evaluateJavascript("if(window.onVpnStateChanged){ window.onVpnStateChanged('DISCONNECTED', ''); }", null);
             });
@@ -334,7 +320,7 @@ public class MainActivity extends AppCompatActivity {
 
         @JavascriptInterface
         public boolean isVpnRunning() {
-            return V2rayController.getConnectionState() == V2rayConstants.CONNECTION_STATES.CONNECTED;
+            return false;
         }
 
         @JavascriptInterface
