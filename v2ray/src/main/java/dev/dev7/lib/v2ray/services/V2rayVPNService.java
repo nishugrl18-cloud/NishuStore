@@ -122,9 +122,6 @@ public class V2rayVPNService extends VpnService implements V2rayServicesListener
     @SuppressLint("UnspecifiedRegisterReceiverFlag")
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        if (notificationService != null && currentConfig != null) {
-            notificationService.setConnectedNotification(currentConfig.remark, currentConfig.applicationIcon);
-        }
         try {
             V2rayConstants.SERVICE_COMMANDS serviceCommand = (V2rayConstants.SERVICE_COMMANDS) intent.getSerializableExtra(V2RAY_SERVICE_COMMAND_EXTRA);
             if (serviceCommand == null) {
