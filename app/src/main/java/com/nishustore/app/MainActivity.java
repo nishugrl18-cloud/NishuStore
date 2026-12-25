@@ -297,12 +297,6 @@ public class MainActivity extends AppCompatActivity {
 
         @JavascriptInterface
         public void syncVpnConfig(String config) {
-            try {
-                getSharedPreferences(NishuVpnTileService.PREFS_NAME, MODE_PRIVATE)
-                    .edit()
-                    .putString(NishuVpnTileService.KEY_SAVED_CONFIG, config != null ? config : "")
-                    .apply();
-            } catch (Exception ignored) {}
         }
 
         @JavascriptInterface
@@ -825,10 +819,5 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        if (v2rayBroadCastReceiver != null) {
-            try {
-                unregisterReceiver(v2rayBroadCastReceiver);
-            } catch (Exception ignored) {}
-        }
     }
 }
