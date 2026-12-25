@@ -61,16 +61,7 @@
             </intent-filter>
         </activity>
 
-        <service
-            android:name=".NishuVpnTileService"
-            android:icon="@drawable/ic_nxvpn_round"
-            android:label="NXVPN"
-            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.service.quicksettings.action.QS_TILE" />
-            </intent-filter>
-        </service>
+
 
         <provider
             android:name="androidx.core.content.FileProvider"

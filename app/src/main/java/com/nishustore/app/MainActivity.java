@@ -54,8 +54,7 @@ import javax.net.ssl.TrustManager;
 import javax.net.ssl.X509TrustManager;
 import android.util.Base64;
 
-import dev.dev7.lib.v2ray.V2rayController;
-import dev.dev7.lib.v2ray.utils.V2rayConstants;
+
 
 public class MainActivity extends AppCompatActivity {
 
@@ -72,7 +71,7 @@ public class MainActivity extends AppCompatActivity {
     private static final int REQ_CODE_UNKNOWN_SOURCE = 1201;
     private static final int REQ_CODE_PICK_CONFIG = 1301;
     private File pendingInstallApk = null;
-    private BroadcastReceiver v2rayBroadCastReceiver = null;
+
     private String lastVpnState = "";
     private String pendingIncomingData = null;
     private String pendingIncomingType = null;
@@ -177,69 +176,7 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        // Initialize real V2Ray Controller
-        V2rayController.init(this, R.drawable.ic_nxvpn_round, "NxVPN");
-
-        // Broadcast receiver for V2Ray real-time stats and state
-        v2rayBroadCastReceiver = new BroadcastReceiver() {
-            @Override
-            public void onReceive(Context context, Intent intent) {
-                if (intent == null || intent.getExtras() == null) return;
-                try {
-                    String duration = intent.getExtras().getString(V2rayConstants.SERVICE_DURATION_BROADCAST_EXTRA, "00:00:00");
-                    String downSpeed = intent.getExtras().getString(V2rayConstants.SERVICE_DOWNLOAD_SPEED_BROADCAST_EXTRA, "0 B/s");
-                    String upSpeed = intent.getExtras().getString(V2rayConstants.SERVICE_UPLOAD_SPEED_BROADCAST_EXTRA, "0 B/s");
-                    String downTraffic = intent.getExtras().getString(V2rayConstants.SERVICE_DOWNLOAD_TRAFFIC_BROADCAST_EXTRA, "0 B");
-                    String upTraffic = intent.getExtras().getString(V2rayConstants.SERVICE_UPLOAD_TRAFFIC_BROADCAST_EXTRA, "0 B");
-                    Object stateObj = intent.getExtras().get(V2rayConstants.SERVICE_CONNECTION_STATE_BROADCAST_EXTRA);
-
-                    mainHandler.post(() -> {
-                        if (stateObj != null) {
-                            String stateName = stateObj.toString();
-                            if (!stateName.equalsIgnoreCase(lastVpnState)) {
-                                lastVpnState = stateName;
-                                if ("CONNECTED".equalsIgnoreCase(stateName)) {
-                                    Toast.makeText(MainActivity.this, "NxVPN Connected Successfully", Toast.LENGTH_SHORT).show();
-                                }
-                                webView.evaluateJavascript(String.format("if(window.onVpnStateChanged){ window.onVpnStateChanged('%s', ''); }", stateName), null);
-                            }
-                        }
-                        webView.evaluateJavascript(String.format("if(window.onVpnSpeedStringUpdate){ window.onVpnSpeedStringUpdate('%s', '%s', '%s', '%s', '%s'); }", duration, downSpeed, upSpeed, downTraffic, upTraffic), null);
-                    });
-                } catch (Exception ignored) {}
-            }
-        };
-
-        if (Build.VERSION.SDK_INT >= 33) {
-            registerReceiver(v2rayBroadCastReceiver, new IntentFilter(V2rayConstants.V2RAY_SERVICE_STATICS_BROADCAST_INTENT), 2);
-        } else {
-            registerReceiver(v2rayBroadCastReceiver, new IntentFilter(V2rayConstants.V2RAY_SERVICE_STATICS_BROADCAST_INTENT));
-        }
-
-        if (Build.VERSION.SDK_INT >= 33) {
-            try {
-                Object sbm = getSystemService("statusbar");
-                if (sbm != null) {
-                    ComponentName tileComponent = new ComponentName(this, NishuVpnTileService.class);
-                    java.lang.reflect.Method method = sbm.getClass().getMethod(
-                        "requestAddTileService",
-                        ComponentName.class,
-                        CharSequence.class,
-                        Icon.class,
-                        java.util.concurrent.Executor.class,
-                        java.util.function.Consumer.class
-                    );
-                    method.invoke(
-                        sbm,
-                        tileComponent,
-                        "NxVPN",
-                        Icon.createWithResource(this, R.drawable.ic_nxvpn_round),
-                        getMainExecutor(),
-                        (java.util.function.Consumer<Integer>) resultCode -> {}
-                    );
-                }
-            } catch (Exception ignored) {}
-        }
+        
 
         loadCachedVpsConfig();
         fetchRemoteVpsConfig();
@@ -812,9 +749,7 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode == 100 && resultCode == RESULT_OK) {
-            V2rayController.startTunnel(this);
-        } else if (requestCode == REQ_CODE_UNKNOWN_SOURCE) {
+        if (requestCode == REQ_CODE_UNKNOWN_SOURCE) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 if (getPackageManager().canRequestPackageInstalls() && pendingInstallApk != null) {
                     triggerApkInstall(pendingInstallApk);
